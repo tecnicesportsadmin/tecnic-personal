@@ -198,9 +198,23 @@ body.fit .peu-horari{display:none}
 .rapid .fs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:15px;font-size:11px;box-shadow:0 0 0 2px #fff}
 .rapid.suau .fs{background:#EEF0EC;color:#7C8580}
 .rapid.fort .fs{background:#E3E7E2;color:var(--gris2)}
-.compte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 4px;font-size:11.5px;line-height:1.3;text-align:center}
+.compte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;line-height:1.3;text-align:center}
+.compte .total{font-size:13px;font-weight:800;color:var(--tinta)}
+.compte .total.baix{color:var(--accent-text)}
+.compte .perTorn{font-size:11.5px;color:var(--gris2)}
 .compte .it{white-space:nowrap}
-.compte small{font-size:10.5px;font-weight:600;color:var(--gris)}
+.tr.peu-t{background:#F8F9F7;border-bottom:0}
+.icon-btn.vora{border:1px solid var(--linia2);background:#fff}
+/* Interruptor */
+.interruptor{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;width:fit-content;font-weight:600}
+.interruptor input{position:absolute;opacity:0;width:1px;height:1px}
+.interruptor .pista{width:44px;height:26px;border-radius:13px;background:#C9CFC9;position:relative;transition:background .15s;flex:0 0 auto}
+.interruptor .pista::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.interruptor input:checked+.pista{background:var(--verd)}
+.interruptor input:checked+.pista::after{left:21px}
+.interruptor input:focus-visible+.pista{outline:3px solid #8FB9A3;outline-offset:2px}
+.interruptor .hint{font-weight:400}
+
 .tr .tot{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .cel{width:100%;min-height:54px;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-size:12px;border:1px solid #A9C7B4;background:var(--verd-clar)}
 .cel b{font-size:12px;font-weight:600}
@@ -242,6 +256,40 @@ body.fit .peu-horari{display:none}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:80;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 #toast.ko{background:var(--ko-t)}
 .carregant{padding:40px;text-align:center;color:var(--gris)}
+/* Planificació al mòbil: més graella i menys capçalera */
+@media (max-width:700px){
+  main.view.wide{padding:10px 8px 100px;gap:8px}
+  .plan-cap{gap:6px}
+  .plan-cap h1{font-size:16px;font-family:Inter,sans-serif;font-weight:700;width:100%}
+  .plan-botons{gap:6px}
+  .plan-botons .icon-btn{width:36px;height:36px}
+  .plan-botons .btn{min-height:36px;padding:0 10px;font-size:12.5px;border-radius:10px}
+  .interruptor{min-height:34px;font-size:13px}
+  .interruptor .pista{width:38px;height:22px}
+  .interruptor .pista::after{width:16px;height:16px}
+  .interruptor input:checked+.pista::after{left:19px}
+  .taula-wrap{border-radius:12px}
+  .taula{min-width:0;width:max-content}
+  .tr{grid-template-columns:92px repeat(7,80px) 44px}
+  .tr .nom{position:sticky;left:0;z-index:2;background:#fff;padding:4px 6px;font-size:12px;border-right:1px solid var(--linia);line-height:1.2}
+  .tr.cap-t .nom,.tr.cap-t .th.nomcol:first-child{position:sticky;left:0;z-index:2;background:#F8F9F7}
+  .tr.peu-t .nom{background:#F8F9F7}
+  .tr .th{padding:8px 2px;font-size:11.5px}
+  .tr .th.nomcol{padding-left:6px;font-size:10px}
+  .tr .td{padding:3px}
+  .cel{min-height:40px;padding:3px 2px;border-radius:8px;font-size:10.5px;gap:0}
+  .cel b{font-size:10.5px;white-space:nowrap;letter-spacing:-.2px}
+  .cel.buida{font-size:16px}
+  .tr .tot{font-size:11px}
+  .nom .asa{display:none}
+  .nom .ordena button{width:22px;height:18px}
+  .compte{padding:5px 2px}
+  .compte .total{font-size:11px}
+  .compte .perTorn{font-size:10px}
+  .llegenda{font-size:11.5px;gap:4px 12px}
+  .ajuda-plan,.plan-botons .ll{display:none}
+  .plan-botons .btn svg{width:16px;height:16px}
+}
 </style>
 </head>
 <body>
@@ -888,21 +936,22 @@ async function vPlanificacio() {
   S.plantilles = pl;
   var rapides = pl.slice(0, 4);
   var admin = esAdmin();
-  /* Treballadors sempre; supervisors i admin només si la casella està marcada o ja tenen torns aquesta setmana */
+  /* Treballadors sempre; supervisors i admin només amb l'interruptor encès.
+     Ocults = no surten ni compten als totals. */
   var mostraSup = llegeix('te_mostra_sup') === '1';
-  var ambTorns = function (id) { return torns.some(function (t) { return t.treballador_id === id; }); };
   var ocults = 0;
   var persones = Object.keys(S.dir).filter(function (id) {
-    if (S.dir[id].rol === 'treballador' || mostraSup || ambTorns(id)) return true;
+    if (S.dir[id].rol === 'treballador' || mostraSup) return true;
     ocults++; return false;
   })
     .sort(ordrePersones);
   S.ordreVisible = persones;
+  S.planData = { ini: ini, torns: torns, pl: pl };
   var mapa = {}; torns.forEach(function (t) { mapa[t.treballador_id + '|' + t.data] = t; });
   var pmap = {}; pend.forEach(function (s) {
     [s.data, s.data_retorn].forEach(function (d) { if (d) { pmap[s.treballador_id + '|' + d] = 1; if (s.company_id) pmap[s.company_id + '|' + d] = 1; } });
   });
-  var compte = [0, 0, 0, 0, 0, 0, 0], compteSup = [0, 0, 0, 0, 0, 0, 0];
+  var compte = [0, 0, 0, 0, 0, 0, 0];
   var comptePl = pl.map(function () { return [0, 0, 0, 0, 0, 0, 0]; });
   var cap = '<div class="tr cap-t" role="row"><span class="th nomcol" role="columnheader">Persona</span>';
   for (var i = 0; i < 7; i++) { var d = addDays(ini, i); cap += '<span class="th" role="columnheader">' + DIES[i] + ' ' + d.getDate() + '</span>'; }
@@ -915,7 +964,6 @@ async function vPlanificacio() {
       tot += m;
       if (m) {
         compte[i]++;
-        if (S.dir[pid].rol !== 'treballador') compteSup[i]++;
         pl.forEach(function (p, j) { if (mateixesHores(t, p)) comptePl[j][i]++; });
       }
       var cls = 'cel' + (!t ? ' buida' : t.tipus !== 'treball' ? ' festa' : '') + (pmap[pid + '|' + k] ? ' pend' : '');
@@ -933,20 +981,83 @@ async function vPlanificacio() {
       : esc(S.dir[pid].nom);
     return '<div class="tr" role="row"' + (admin ? ' draggable="true" data-fila="' + pid + '"' : '') + '><span class="nom" role="rowheader">' + nomHtml + '</span>' + cels + '<span class="tot" role="cell">' + (tot ? horesTxt(tot) : '–') + '</span></div>';
   }).join('');
-  var peu = '<div class="tr" role="row" style="background:#F8F9F7;border-bottom:0"><span class="nom" role="rowheader" style="font-weight:500;color:var(--gris2)">Persones treballant</span>' +
+  var peu = '<div class="tr peu-t" role="row"><span class="nom" role="rowheader" style="font-weight:500;color:var(--gris2)">En torn</span>' +
     compte.map(function (n, i) {
-      var perPl = pl.map(function (p, j) { return '<span class="it">' + (j ? '/ ' : '') + esc(siglaDe(p)) + ':' + comptePl[j][i] + '</span>'; }).join(' ');
-      return '<span class="compte" role="cell"><span><b style="color:' + (n < 3 ? 'var(--accent-text)' : 'var(--ok-t)') + '">T:' + n + '</b>' + (perPl ? ' ' + perPl : '') + '</span>' +
-        (compteSup[i] ? '<small>Sup: ' + compteSup[i] + '</small>' : '') + '</span>';
+      var perPl = pl.map(function (p, j) { return comptePl[j][i] ? '<span class="it">' + esc(siglaDe(p)) + ': ' + comptePl[j][i] + '</span>' : ''; })
+        .filter(Boolean).join('<span class="sep"> / </span>');
+      return '<span class="compte" role="cell"><b class="total' + (n < 3 ? ' baix' : '') + '">TOTAL: ' + n + '</b>' +
+        (perPl ? '<span class="perTorn">' + perPl + '</span>' : '') + '</span>';
     }).join('') + '<span></span></div>';
-  return '<div class="cap"><h1>Setmana del ' + esc(rangSetmana(ini)) + '</h1>' +
-    '<div class="row" style="flex-wrap:wrap"><button class="icon-btn" style="border:1px solid var(--linia2);background:#fff" data-act="setmana-plan" data-dir="-1" aria-label="Setmana anterior">' + ICO.esq + '</button>' +
-    '<button class="icon-btn" style="border:1px solid var(--linia2);background:#fff" data-act="setmana-plan" data-dir="1" aria-label="Setmana següent">' + ICO.dre + '</button>' +
-    '<button class="btn" data-act="copia-setmana">Copiar setmana anterior</button></div></div>' +
-    '<label class="row" style="min-height:44px;cursor:pointer;width:fit-content"><input type="checkbox" data-change="mostra-sup" style="width:20px;height:20px"' + (mostraSup ? ' checked' : '') + '> Mostrar supervisors' +
-      (!mostraSup && ocults ? ' <span class="hint">(' + ocults + ' ocult' + (ocults > 1 ? 's' : '') + ')</span>' : '') + '</label>' +
+  return '<div class="cap plan-cap"><h1>Setmana del ' + esc(rangSetmana(ini)) + '</h1>' +
+    '<div class="row plan-botons" style="flex-wrap:wrap"><button class="icon-btn vora" data-act="setmana-plan" data-dir="-1" aria-label="Setmana anterior">' + ICO.esq + '</button>' +
+    '<button class="icon-btn vora" data-act="setmana-plan" data-dir="1" aria-label="Setmana següent">' + ICO.dre + '</button>' +
+    '<button class="btn" data-act="copia-setmana">Copiar<span class="ll">&nbsp;setmana anterior</span></button>' +
+    '<button class="btn" data-act="excel">' + ICO.baixa + 'Excel</button>' +
+    (admin ? '<button class="btn" data-act="historial">Historial</button>' : '') + '</div></div>' +
+    '<label class="interruptor"><input type="checkbox" role="switch" data-change="mostra-sup"' + (mostraSup ? ' checked' : '') + '><span class="pista" aria-hidden="true"></span>Supervisors' +
+      (!mostraSup && ocults ? ' <span class="hint">(' + ocults + ' ocult' + (ocults > 1 ? 's' : '') + ', no compten)</span>' : '') + '</label>' +
     (persones.length ? '<div class="taula-wrap"><div class="taula" role="table" aria-label="Horari de l’equip">' + cap + files + peu + '</div></div>' : '<div class="buit">Encara no hi ha cap persona. Dona-les d’alta a Configuració.</div>') +
-    '<div class="llegenda"><span><i style="background:var(--verd-clar);border:1px solid #A9C7B4"></i>Treball</span><span><i style="background:var(--suau);border:1px dashed #A3ABA6"></i>Festa / vacances / absència</span><span><i style="background:var(--warn-b);border:1.5px solid #D9A441"></i>Sol·licitud pendent</span><span>Amb ratolí: passa per sobre d\u2019una cel·la i tria el torn (clic dret per a més opcions). Al mòbil: toca la cel·la.' + (admin ? ' Arrossega ⠿ per ordenar les persones.' : '') + '</span></div>';
+    '<div class="llegenda"><span><i style="background:var(--verd-clar);border:1px solid #A9C7B4"></i>Treball</span><span><i style="background:var(--suau);border:1px dashed #A3ABA6"></i>Festa / vacances / absència</span><span><i style="background:var(--warn-b);border:1.5px solid #D9A441"></i>Sol·licitud pendent</span><span class="ajuda-plan">Amb ratolí: passa per sobre d\u2019una cel·la i tria el torn (clic dret per a més opcions). Al mòbil: toca la cel·la.' + (admin ? ' Arrossega ⠿ per ordenar les persones.' : '') + '</span></div>';
+}
+
+/* ---------- Historial de canvis (només admin) ---------- */
+function tornJsonTxt(j) { return j ? tornTxt(j) : '(buit)'; }
+async function modalHistorial() {
+  var ini = S.setmanaPlan, fi = addDays(ini, 6);
+  obreModal(capModal('Historial · ' + rangSetmana(ini)) + '<div class="sheet-cos" id="hist-cos"><div class="carregant">Carregant…</div></div>');
+  try {
+    var h = q(await sb.from('historial_torns').select('*').gte('data', ymd(ini)).lte('data', ymd(fi)).order('id', { ascending: false }).limit(300));
+    var cos = document.getElementById('hist-cos'); if (!cos) return;
+    cos.innerHTML = '<p class="hint" style="margin:0">Tots els canvis dels torns d\u2019aquesta setmana, del més nou al més antic. «Desfer» torna el torn a com estava abans d\u2019aquell canvi (i queda registrat).</p>' +
+      (h.length ? h.map(function (x) {
+        var qui = x.fet_per ? nom(x.fet_per) : 'Sistema';
+        var persona = (S.dir[x.treballador_id] && S.dir[x.treballador_id].nom) || 'Persona desactivada';
+        var abans = tornJsonTxt(x.abans), despres = tornJsonTxt(x.despres);
+        return '<div class="card" style="gap:6px"><div class="row between"><b>' + esc(persona) + ' · ' + esc(dataCurta(x.data)) + '</b><span class="hint">' + esc(quan(x.fet_el)) + '</span></div>' +
+          '<span><span style="color:var(--gris);text-decoration:line-through">' + esc(abans) + '</span> → <b>' + esc(despres) + '</b></span>' +
+          '<div class="row between"><span class="hint">per ' + esc(qui) + '</span>' +
+          '<button class="btn small" data-act="desfer" data-id="' + x.id + '" data-txt="' + esc(persona + ', ' + dataCurta(x.data) + ': ' + abans) + '">Desfer</button></div></div>';
+      }).join('') : '<div class="buit">Cap canvi registrat aquesta setmana.</div>');
+  } catch (e) { toast(errMsg(e), true); tancaModal(); }
+}
+
+/* ---------- Còpia en Excel de la setmana (tothom, també els supervisors ocults) ---------- */
+function carregaScript(src) {
+  return new Promise(function (ok, ko) {
+    var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = function () { ko(new Error('No s\u2019ha pogut carregar el generador d\u2019Excel. Revisa la connexió.')); };
+    document.head.appendChild(sc);
+  });
+}
+async function descarregaExcel() {
+  var d = S.planData; if (!d) return;
+  if (!window.XLSX) await carregaScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+  var dies = []; for (var i = 0; i < 7; i++) dies.push(addDays(d.ini, i));
+  var mapa = {}; d.torns.forEach(function (t) { mapa[t.treballador_id + '|' + t.data] = t; });
+  var gent = Object.keys(S.dir).sort(ordrePersones);
+  var files = [['Setmana del ' + rangSetmana(d.ini)], [], ['Persona', 'Rol'].concat(dies.map(function (x) { return DIES[dw(x)] + ' ' + x.getDate() + '/' + (x.getMonth() + 1); }), ['Total hores'])];
+  var total = dies.map(function () { return 0; });
+  var perPl = d.pl.map(function () { return dies.map(function () { return 0; }); });
+  gent.forEach(function (pid) {
+    var tot = 0;
+    var fila = [S.dir[pid].nom, ROLS[S.dir[pid].rol] || S.dir[pid].rol];
+    dies.forEach(function (x, i) {
+      var t = mapa[pid + '|' + ymd(x)], m = tornMinuts(t);
+      tot += m; if (m) { total[i]++; d.pl.forEach(function (p, j) { if (mateixesHores(t, p)) perPl[j][i]++; }); }
+      fila.push(t ? tornTxt(t) + (t.nota ? ' (' + t.nota + ')' : '') : '');
+    });
+    fila.push(Math.round(tot / 6) / 10);
+    files.push(fila);
+  });
+  files.push([]);
+  files.push(['TOTAL en torn', ''].concat(total));
+  d.pl.forEach(function (p, j) { files.push([siglaDe(p) + ' · ' + p.nom, ''].concat(perPl[j])); });
+  files.push([]);
+  files.push(['Descarregat el ' + new Date().toLocaleString('ca-ES') + ' per ' + S.me.nom]);
+  var full = XLSX.utils.aoa_to_sheet(files);
+  full['!cols'] = [{ wch: 22 }, { wch: 14 }].concat(dies.map(function () { return { wch: 24 }; }), [{ wch: 11 }]);
+  var llibre = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(llibre, full, 'Setmana');
+  XLSX.writeFile(llibre, 'planificacio_' + ymd(d.ini) + '.xlsx');
 }
 
 function ordrePersones(a, b) {
@@ -1348,6 +1459,17 @@ document.addEventListener('click', async function (e) {
       }
       case 'copia-setmana': await copiaSetmana(); break;
       case 'rapid': await assignaRapid(el); break;
+      case 'historial': await modalHistorial(); break;
+      case 'desfer': {
+        if (!confirm('Desfer aquest canvi?\n\n' + el.getAttribute('data-txt'))) break;
+        q(await sb.rpc('desfer_canvi', { p_id: parseInt(el.getAttribute('data-id'), 10) }));
+        toast('Canvi desfet');
+        await modalHistorial(); pintaVista(); break;
+      }
+      case 'excel':
+        el.disabled = true;
+        try { await descarregaExcel(); } finally { el.disabled = false; }
+        break;
       case 'mou': {
         var vis = S.ordreVisible || [], pidm = el.getAttribute('data-p'), dm = parseInt(el.getAttribute('data-dir'), 10);
         var ix = vis.indexOf(pidm), vei = vis[ix + dm];
