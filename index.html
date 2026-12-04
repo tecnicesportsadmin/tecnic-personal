@@ -108,11 +108,13 @@ main.view.wide{max-width:1280px}
 .dia .mig{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .dia .hores{font-size:14px;font-weight:600}
 .dia.festa .hores{font-weight:500;color:var(--gris)}
-.dia .tot{font-size:14px;font-weight:600;color:var(--gris2)}
+.dia .tot{font-size:14px;font-weight:600;color:var(--gris2);flex:0 0 46px;text-align:right;white-space:nowrap}
 .barra{position:relative;height:8px;border-radius:4px;background:#E3E7E2}
 .barra span{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--verd)}
 .nota{font-size:12.5px;color:var(--gris2)}
 .hores .tram{white-space:nowrap}
+/* Matí i tarda en dues columnes fixes: la tarda sempre comença al mateix lloc */
+.dia .mig>.row>.hores{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);column-gap:4px}
 
 /* Horari "a pantalla completa": els 7 dies sempre visibles, sense desplaçar ni fer zoom */
 body.fit #app{height:100vh;height:100dvh;overflow:hidden}
@@ -126,13 +128,13 @@ body.fit .resum .btn.small{min-height:30px;padding:0 10px}
 .dies{display:flex;flex-direction:column;gap:6px}
 body.fit .dies{flex:1;min-height:0;display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:clamp(3px,.7dvh,6px);max-height:640px}
 body.fit .dia{min-height:0;height:100%;padding:2px 12px 2px 6px;gap:10px;border-radius:12px;overflow:hidden}
-body.fit .dia.avui{padding-left:5px}
+body.fit .dia.avui{padding-left:5px;padding-right:11px}
 body.fit .dia .num{width:38px}
 body.fit .dia .num small{font-size:clamp(10px,1.5dvh,12px);line-height:1.1}
 body.fit .dia .num b{font-size:clamp(15px,2.6dvh,20px);line-height:1.1}
 body.fit .dia .mig{gap:clamp(2px,.6dvh,6px)}
 body.fit .dia .mig>.row{gap:4px 6px}
-body.fit .dia .hores{font-size:clamp(12px,1.85dvh,14px);line-height:1.2;display:flex;flex-wrap:wrap;column-gap:6px}
+body.fit .dia .hores{font-size:clamp(12px,1.85dvh,14px);line-height:1.2}
 body.fit .dia .tot{font-size:clamp(12px,1.8dvh,14px)}
 body.fit .dia .tag{display:none}
 body.fit .dia.pend{background:var(--warn-b);border-color:#D9A441}
@@ -175,7 +177,30 @@ body.fit .peu-horari{display:none}
 .tr .th{padding:12px 8px;font-size:13px;font-weight:700;text-align:center}
 .tr .th.nomcol{text-align:left;padding-left:16px;font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.05em}
 .tr .nom{padding:10px 16px;font-size:14px;font-weight:600;display:flex;align-items:center}
-.tr .td{padding:5px}
+.tr .td{padding:5px;position:relative}
+.tr .nom{gap:6px}
+.nom .ordena{display:none;flex-direction:column;margin-left:auto}
+.nom .ordena button{width:26px;height:20px;border:0;background:transparent;color:var(--gris);cursor:pointer;padding:0;font-size:11px;border-radius:5px}
+.nom .ordena button:hover{background:var(--suau);color:var(--tinta)}
+.tr:hover .nom .ordena,.nom:focus-within .ordena{display:flex}
+@media (hover:none){.nom .ordena{display:flex}}
+.nom .asa{cursor:grab;color:#9AA39E;font-size:15px;line-height:1;user-select:none}
+.tr.arrossegant{opacity:.45}
+.tr.drop-dalt{box-shadow:inset 0 3px 0 var(--verd)}
+.tr.drop-baix{box-shadow:inset 0 -3px 0 var(--verd)}
+/* Opcions ràpides en passar el cursor (només amb ratolí) */
+.rapid{position:absolute;inset:5px;display:none;gap:2px;border-radius:10px;overflow:hidden}
+@media (hover:hover){.td:hover .rapid,.td:focus-within .rapid{display:grid}}
+.rapid button{border:0;margin:0;padding:0;font:700 12px Inter,sans-serif;cursor:pointer;min-width:0}
+.rapid.suau button{background:#F2F6F3;color:#6B8A78}
+.rapid.fort button{background:#CFE3D6;color:var(--verd)}
+.rapid button:hover,.rapid button:focus-visible{background:var(--verd)!important;color:#fff!important;outline:none}
+.rapid .fs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:15px;font-size:11px;box-shadow:0 0 0 2px #fff}
+.rapid.suau .fs{background:#EEF0EC;color:#7C8580}
+.rapid.fort .fs{background:#E3E7E2;color:var(--gris2)}
+.compte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 4px;font-size:11.5px;line-height:1.3;text-align:center}
+.compte .it{white-space:nowrap}
+.compte small{font-size:10.5px;font-weight:600;color:var(--gris)}
 .tr .tot{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .cel{width:100%;min-height:54px;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-size:12px;border:1px solid #A9C7B4;background:var(--verd-clar)}
 .cel b{font-size:12px;font-weight:600}
@@ -231,8 +256,8 @@ body.fit .peu-horari{display:none}
    (Settings → API Keys). La clau "publishable" és pública per disseny:
    la seguretat la posen les regles RLS de la base de dades.
    ===================================================================== */
-var SUPABASE_URL = 'https://sunahbfnwhjjtxiajfpz.supabase.co';
-var SUPABASE_KEY = 'sb_publishable_LQdIiGbdGCdKb5_tTUFJCQ_ogggQgOv';
+var SUPABASE_URL = 'https://ljpqezvylexxbupvafta.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_N1NLhFm96sKO8zXNG4jaDQ_rJ6UKWmj';
 
 /* Ha de ser IDÈNTIC a la funció de servidor gestio-usuaris */
 function pinAContrasenya(pin) { return 'TE-' + pin + '-personal'; }
@@ -293,6 +318,17 @@ function horesHtml(t) {
   if (!t) return 'Sense torn';
   if (t.tipus !== 'treball') return esc(TIPUS_TORN[t.tipus] || t.tipus);
   return trams(t).map(function (x) { return '<span class="tram">' + esc(hm(x[0]) + '–' + hm(x[1])) + '</span>'; }).join('<span class="sr"> · </span>');
+}
+function siglaDe(p) {
+  if (p.sigla && String(p.sigla).trim()) return String(p.sigla).trim().toUpperCase();
+  var w = String(p.nom || '?').trim().split(/\s+/);
+  var ult = w[w.length - 1];
+  if (w.length > 1 && ult.length <= 2) return ult.toUpperCase();
+  return w.slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase();
+}
+function mateixesHores(t, p) {
+  return t && t.tipus === 'treball' && hm5(t.entrada) === hm5(p.entrada) && hm5(t.sortida) === hm5(p.sortida) &&
+    hm5(t.inici_pausa) === hm5(p.inici_pausa) && hm5(t.fi_pausa) === hm5(p.fi_pausa);
 }
 function tornTxt(t) {
   if (!t) return 'Sense torn';
@@ -848,13 +884,26 @@ async function vPlanificacio() {
   var ini = S.setmanaPlan, fi = addDays(ini, 6);
   var torns = q(await sb.from('torns').select('*').gte('data', ymd(ini)).lte('data', ymd(fi)));
   var pend = q(await sb.from('sollicituds').select('treballador_id,company_id,data,data_retorn').eq('estat', 'pendent'));
-  var persones = Object.keys(S.dir).filter(function (id) { return S.dir[id].rol !== 'admin' || torns.some(function (t) { return t.treballador_id === id; }); })
-    .sort(function (a, b) { return S.dir[a].nom.localeCompare(S.dir[b].nom, 'ca'); });
+  var pl = q(await sb.from('plantilles').select('*').order('ordre').order('nom'));
+  S.plantilles = pl;
+  var rapides = pl.slice(0, 4);
+  var admin = esAdmin();
+  /* Treballadors sempre; supervisors i admin només si la casella està marcada o ja tenen torns aquesta setmana */
+  var mostraSup = llegeix('te_mostra_sup') === '1';
+  var ambTorns = function (id) { return torns.some(function (t) { return t.treballador_id === id; }); };
+  var ocults = 0;
+  var persones = Object.keys(S.dir).filter(function (id) {
+    if (S.dir[id].rol === 'treballador' || mostraSup || ambTorns(id)) return true;
+    ocults++; return false;
+  })
+    .sort(ordrePersones);
+  S.ordreVisible = persones;
   var mapa = {}; torns.forEach(function (t) { mapa[t.treballador_id + '|' + t.data] = t; });
   var pmap = {}; pend.forEach(function (s) {
     [s.data, s.data_retorn].forEach(function (d) { if (d) { pmap[s.treballador_id + '|' + d] = 1; if (s.company_id) pmap[s.company_id + '|' + d] = 1; } });
   });
-  var compte = [0, 0, 0, 0, 0, 0, 0];
+  var compte = [0, 0, 0, 0, 0, 0, 0], compteSup = [0, 0, 0, 0, 0, 0, 0];
+  var comptePl = pl.map(function () { return [0, 0, 0, 0, 0, 0, 0]; });
   var cap = '<div class="tr cap-t" role="row"><span class="th nomcol" role="columnheader">Persona</span>';
   for (var i = 0; i < 7; i++) { var d = addDays(ini, i); cap += '<span class="th" role="columnheader">' + DIES[i] + ' ' + d.getDate() + '</span>'; }
   cap += '<span class="th nomcol" role="columnheader" style="text-align:center;padding-left:8px">Total</span></div>';
@@ -863,21 +912,70 @@ async function vPlanificacio() {
     var cels = '';
     for (var i = 0; i < 7; i++) {
       var k = ymd(addDays(ini, i)), t = mapa[pid + '|' + k], m = tornMinuts(t);
-      tot += m; if (m) compte[i]++;
+      tot += m;
+      if (m) {
+        compte[i]++;
+        if (S.dir[pid].rol !== 'treballador') compteSup[i]++;
+        pl.forEach(function (p, j) { if (mateixesHores(t, p)) comptePl[j][i]++; });
+      }
       var cls = 'cel' + (!t ? ' buida' : t.tipus !== 'treball' ? ' festa' : '') + (pmap[pid + '|' + k] ? ' pend' : '');
       var inner = !t ? '+' : t.tipus !== 'treball' ? esc(TIPUS_TORN[t.tipus]) : trams(t).map(function (x) { return '<b>' + hm(x[0]) + '–' + hm(x[1]) + '</b>'; }).join('');
-      cels += '<div class="td" role="cell"><button class="' + cls + '" data-act="cel" data-p="' + pid + '" data-d="' + k + '" aria-label="' + esc(S.dir[pid].nom + ', ' + dataLlarga(k) + ': ' + (t ? tornTxt(t) : 'sense torn') + (pmap[pid + '|' + k] ? ', sol·licitud pendent' : '')) + '">' + inner + '</button></div>';
+      var cols = rapides.length === 4 ? 'grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr' : 'grid-template-columns:repeat(' + Math.max(rapides.length, 1) + ',1fr)';
+      var quien = esc(S.dir[pid].nom + ', ' + dataCurta(k));
+      var rap = '<div class="rapid ' + (t ? 'suau' : 'fort') + '" style="' + cols + '">' +
+        rapides.map(function (p, j) { return '<button type="button" data-act="rapid" data-p="' + pid + '" data-d="' + k + '" data-i="' + j + '" title="' + esc(p.nom + ' · ' + tornTxt(Object.assign({ tipus: 'treball' }, p))) + '" aria-label="' + esc('Posar ' + p.nom) + ' a ' + quien + '">' + esc(siglaDe(p)) + '</button>'; }).join('') +
+        '<button type="button" class="fs" data-act="rapid" data-p="' + pid + '" data-d="' + k + '" data-i="fs" title="Festa" aria-label="Posar festa a ' + quien + '">FS</button></div>';
+      cels += '<div class="td" role="cell"><button class="' + cls + '" data-act="cel" data-p="' + pid + '" data-d="' + k + '" aria-label="' + esc(S.dir[pid].nom + ', ' + dataLlarga(k) + ': ' + (t ? tornTxt(t) : 'sense torn') + (pmap[pid + '|' + k] ? ', sol·licitud pendent' : '')) + '">' + inner + '</button>' + rap + '</div>';
     }
-    return '<div class="tr" role="row"><span class="nom" role="rowheader">' + esc(S.dir[pid].nom) + '</span>' + cels + '<span class="tot" role="cell">' + (tot ? horesTxt(tot) : '–') + '</span></div>';
+    var nomHtml = admin
+      ? '<span class="asa" aria-hidden="true" title="Arrossega per ordenar">⠿</span><span>' + esc(S.dir[pid].nom) + '</span>' +
+        '<span class="ordena"><button type="button" data-act="mou" data-p="' + pid + '" data-dir="-1" aria-label="Pujar ' + esc(S.dir[pid].nom) + '">▲</button><button type="button" data-act="mou" data-p="' + pid + '" data-dir="1" aria-label="Baixar ' + esc(S.dir[pid].nom) + '">▼</button></span>'
+      : esc(S.dir[pid].nom);
+    return '<div class="tr" role="row"' + (admin ? ' draggable="true" data-fila="' + pid + '"' : '') + '><span class="nom" role="rowheader">' + nomHtml + '</span>' + cels + '<span class="tot" role="cell">' + (tot ? horesTxt(tot) : '–') + '</span></div>';
   }).join('');
   var peu = '<div class="tr" role="row" style="background:#F8F9F7;border-bottom:0"><span class="nom" role="rowheader" style="font-weight:500;color:var(--gris2)">Persones treballant</span>' +
-    compte.map(function (n) { return '<span class="th" role="cell" style="color:' + (n < 3 ? 'var(--accent-text)' : 'var(--ok-t)') + '">' + n + '</span>'; }).join('') + '<span></span></div>';
+    compte.map(function (n, i) {
+      var perPl = pl.map(function (p, j) { return '<span class="it">' + (j ? '/ ' : '') + esc(siglaDe(p)) + ':' + comptePl[j][i] + '</span>'; }).join(' ');
+      return '<span class="compte" role="cell"><span><b style="color:' + (n < 3 ? 'var(--accent-text)' : 'var(--ok-t)') + '">T:' + n + '</b>' + (perPl ? ' ' + perPl : '') + '</span>' +
+        (compteSup[i] ? '<small>Sup: ' + compteSup[i] + '</small>' : '') + '</span>';
+    }).join('') + '<span></span></div>';
   return '<div class="cap"><h1>Setmana del ' + esc(rangSetmana(ini)) + '</h1>' +
     '<div class="row" style="flex-wrap:wrap"><button class="icon-btn" style="border:1px solid var(--linia2);background:#fff" data-act="setmana-plan" data-dir="-1" aria-label="Setmana anterior">' + ICO.esq + '</button>' +
     '<button class="icon-btn" style="border:1px solid var(--linia2);background:#fff" data-act="setmana-plan" data-dir="1" aria-label="Setmana següent">' + ICO.dre + '</button>' +
     '<button class="btn" data-act="copia-setmana">Copiar setmana anterior</button></div></div>' +
+    '<label class="row" style="min-height:44px;cursor:pointer;width:fit-content"><input type="checkbox" data-change="mostra-sup" style="width:20px;height:20px"' + (mostraSup ? ' checked' : '') + '> Mostrar supervisors' +
+      (!mostraSup && ocults ? ' <span class="hint">(' + ocults + ' ocult' + (ocults > 1 ? 's' : '') + ')</span>' : '') + '</label>' +
     (persones.length ? '<div class="taula-wrap"><div class="taula" role="table" aria-label="Horari de l’equip">' + cap + files + peu + '</div></div>' : '<div class="buit">Encara no hi ha cap persona. Dona-les d’alta a Configuració.</div>') +
-    '<div class="llegenda"><span><i style="background:var(--verd-clar);border:1px solid #A9C7B4"></i>Treball</span><span><i style="background:var(--suau);border:1px dashed #A3ABA6"></i>Festa / vacances / absència</span><span><i style="background:var(--warn-b);border:1.5px solid #D9A441"></i>Sol·licitud pendent</span><span>Toca una cel·la per editar-la. Els canvis es veuen a l’instant.</span></div>';
+    '<div class="llegenda"><span><i style="background:var(--verd-clar);border:1px solid #A9C7B4"></i>Treball</span><span><i style="background:var(--suau);border:1px dashed #A3ABA6"></i>Festa / vacances / absència</span><span><i style="background:var(--warn-b);border:1.5px solid #D9A441"></i>Sol·licitud pendent</span><span>Amb ratolí: passa per sobre d\u2019una cel·la i tria el torn (clic dret per a més opcions). Al mòbil: toca la cel·la.' + (admin ? ' Arrossega ⠿ per ordenar les persones.' : '') + '</span></div>';
+}
+
+function ordrePersones(a, b) {
+  var oa = S.dir[a].ordre || 0, ob = S.dir[b].ordre || 0;
+  return oa !== ob ? oa - ob : S.dir[a].nom.localeCompare(S.dir[b].nom, 'ca');
+}
+/* Mou "pid" just abans o després de "objectiu" i desa l'ordre (només admin) */
+async function mouPersona(pid, objectiu, despres) {
+  if (!esAdmin() || pid === objectiu) return;
+  var tots = Object.keys(S.dir).sort(ordrePersones).filter(function (id) { return id !== pid; });
+  var pos = tots.indexOf(objectiu); if (pos < 0) return;
+  tots.splice(despres ? pos + 1 : pos, 0, pid);
+  var canvis = [];
+  tots.forEach(function (id, i) { var o = (i + 1) * 10; if (S.dir[id].ordre !== o) { S.dir[id].ordre = o; canvis.push({ id: id, o: o }); } });
+  pintaVista();
+  var res = await Promise.all(canvis.map(function (c) { return sb.from('perfils').update({ ordre: c.o }).eq('id', c.id); }));
+  var e = res.filter(function (r) { return r.error; })[0];
+  if (e) { toast(errMsg(e.error), true); await carregaDirectori(); pintaVista(); }
+}
+async function assignaRapid(el) {
+  var pid = el.getAttribute('data-p'), d = el.getAttribute('data-d'), i = el.getAttribute('data-i');
+  var fila = { treballador_id: pid, data: d };
+  if (i === 'fs') { fila.tipus = 'festa'; fila.entrada = fila.inici_pausa = fila.fi_pausa = fila.sortida = null; }
+  else {
+    var p = S.plantilles[parseInt(i, 10)];
+    fila.tipus = 'treball'; fila.entrada = p.entrada; fila.inici_pausa = p.inici_pausa; fila.fi_pausa = p.fi_pausa; fila.sortida = p.sortida;
+  }
+  q(await sb.from('torns').upsert(fila, { onConflict: 'treballador_id,data' }));
+  pintaVista();
 }
 
 async function modalCel(pid, data) {
@@ -1046,7 +1144,7 @@ async function vConfiguracio() {
     '<div class="row between" style="margin-top:10px"><h2 class="sec-title">Plantilles de torn</h2><button class="btn small" data-act="plantilla-edita">' + ICO.mes + 'Nova</button></div>' +
     '<p class="hint" style="margin:0">Horaris habituals per omplir la planificació amb un toc.</p>' +
     (pl.length ? pl.map(function (p) {
-      return '<button class="card link" data-act="plantilla-edita" data-id="' + p.id + '"><div class="row between"><b>' + esc(p.nom) + '</b><span>' + esc(tornTxt(Object.assign({ tipus: 'treball' }, p))) + '</span></div></button>';
+      return '<button class="card link" data-act="plantilla-edita" data-id="' + p.id + '"><div class="row between"><b><span class="tag neutre" style="margin-right:8px">' + esc(siglaDe(p)) + '</span>' + esc(p.nom) + '</b><span>' + esc(tornTxt(Object.assign({ tipus: 'treball' }, p))) + '</span></div></button>';
     }).join('') : '<div class="buit">Cap plantilla.</div>');
 }
 
@@ -1125,7 +1223,9 @@ async function modalPlantilla(id) {
   var p = id ? q(await sb.from('plantilles').select('*').eq('id', id).single()) : { nom: '', entrada: '09:00', inici_pausa: '13:00', fi_pausa: '16:00', sortida: '20:00', ordre: 10 };
   obreModal(capModal(id ? 'Editar plantilla' : 'Nova plantilla') +
     '<form class="sheet-cos" data-form="plantilla" data-id="' + (id || '') + '" novalidate>' +
-      '<div class="field"><label for="p-nom">Nom</label><input id="p-nom" name="nom" class="inp" maxlength="40" value="' + esc(p.nom) + '" autofocus></div>' +
+      '<div class="grid2"><div class="field"><label for="p-nom">Nom</label><input id="p-nom" name="nom" class="inp" maxlength="40" value="' + esc(p.nom) + '" autofocus></div>' +
+      '<div class="field"><label for="p-sigla">Sigla <span class="hint">(1–3 lletres)</span></label><input id="p-sigla" name="sigla" class="inp" maxlength="3" value="' + esc(p.sigla || '') + '" placeholder="' + esc(p.nom ? siglaDe({ nom: p.nom }) : 'A') + '" style="text-transform:uppercase;font-weight:700"></div></div>' +
+      '<p class="hint" style="margin:0">La sigla és el que es veu a la planificació (opcions ràpides i recompte). Les 4 primeres plantilles per ordre surten com a opcions ràpides.</p>' +
       '<div class="grid2">' +
       '<div class="field"><label for="c-e">Entrada</label><input id="c-e" name="entrada" class="inp" type="time" step="900" value="' + hm5(p.entrada) + '" data-change="cel-hores"></div>' +
       '<div class="field"><label for="c-s">Sortida</label><input id="c-s" name="sortida" class="inp" type="time" step="900" value="' + hm5(p.sortida) + '" data-change="cel-hores"></div>' +
@@ -1141,7 +1241,8 @@ async function desaPlantilla(form) {
   var v = validaCel(), err = document.getElementById('cel-err');
   if (!E(form, 'nom').value.trim()) { err.textContent = 'Cal un nom.'; err.classList.remove('hidden'); return; }
   if (!v.ok) { err.textContent = v.msg; err.classList.remove('hidden'); return; }
-  var fila = { nom: E(form, 'nom').value.trim(), entrada: E(form, 'entrada').value, sortida: E(form, 'sortida').value, inici_pausa: E(form, 'inici_pausa').value || null, fi_pausa: E(form, 'fi_pausa').value || null, ordre: parseInt(E(form, 'ordre').value, 10) || 0 };
+  var fila = { nom: E(form, 'nom').value.trim(), entrada: E(form, 'entrada').value, sortida: E(form, 'sortida').value, inici_pausa: E(form, 'inici_pausa').value || null, fi_pausa: E(form, 'fi_pausa').value || null, ordre: parseInt(E(form, 'ordre').value, 10) || 0,
+    sigla: E(form, 'sigla').value.trim().toUpperCase() || null };
   var id = form.getAttribute('data-id');
   var r = id ? await sb.from('plantilles').update(fila).eq('id', id) : await sb.from('plantilles').insert(fila);
   if (r.error) { err.textContent = errMsg(r.error); err.classList.remove('hidden'); return; }
@@ -1246,6 +1347,13 @@ document.addEventListener('click', async function (e) {
         tancaModal(true); toast('Torn tret'); break;
       }
       case 'copia-setmana': await copiaSetmana(); break;
+      case 'rapid': await assignaRapid(el); break;
+      case 'mou': {
+        var vis = S.ordreVisible || [], pidm = el.getAttribute('data-p'), dm = parseInt(el.getAttribute('data-dir'), 10);
+        var ix = vis.indexOf(pidm), vei = vis[ix + dm];
+        if (vei) await mouPersona(pidm, vei, dm > 0);
+        break;
+      }
       case 'filtre-docs': S.filtreDocs = el.getAttribute('data-f'); pintaVista(); break;
       case 'obre-doc': await obreDoc(el); break;
       case 'esborra-doc': await esborraDoc(el); break;
@@ -1298,10 +1406,47 @@ function enCanvi(e) {
   else if (c === 'cel-hores') validaCel();
   else if (c === 'doc-titol') titolDoc();
   else if (c === 'filtre-treb' && e.type === 'change') { S.filtreTreb = el.value; pintaVista(); }
+  else if (c === 'mostra-sup' && e.type === 'change') { guarda('te_mostra_sup', el.checked ? '1' : '0'); pintaVista(); }
 }
 document.addEventListener('input', enCanvi);
 document.addEventListener('change', enCanvi);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modal) tancaModal(); });
+
+/* Clic dret sobre una cel·la de la planificació: editor complet */
+document.addEventListener('contextmenu', function (e) {
+  var td = e.target.closest('.td'); if (!td) return;
+  var b = td.querySelector('[data-act="cel"]'); if (!b) return;
+  e.preventDefault();
+  modalCel(b.getAttribute('data-p'), b.getAttribute('data-d')).catch(function (err) { toast(errMsg(err), true); });
+});
+
+/* Arrossegar files per ordenar (només admin) */
+var filaArr = null;
+document.addEventListener('dragstart', function (e) {
+  var tr = e.target.closest && e.target.closest('[data-fila]'); if (!tr) return;
+  filaArr = tr.getAttribute('data-fila'); tr.classList.add('arrossegant');
+  try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', filaArr); } catch (x) { /* res */ }
+});
+function netejaDrop() { document.querySelectorAll('.drop-dalt,.drop-baix,.arrossegant').forEach(function (x) { x.classList.remove('drop-dalt', 'drop-baix', 'arrossegant'); }); }
+document.addEventListener('dragover', function (e) {
+  if (!filaArr) return;
+  var tr = e.target.closest && e.target.closest('[data-fila]'); if (!tr) return;
+  e.preventDefault();
+  var r = tr.getBoundingClientRect(), baix = e.clientY > r.top + r.height / 2;
+  document.querySelectorAll('.drop-dalt,.drop-baix').forEach(function (x) { x.classList.remove('drop-dalt', 'drop-baix'); });
+  tr.classList.add(baix ? 'drop-baix' : 'drop-dalt');
+});
+document.addEventListener('drop', function (e) {
+  if (!filaArr) return;
+  var tr = e.target.closest && e.target.closest('[data-fila]');
+  e.preventDefault();
+  var origen = filaArr; filaArr = null;
+  if (!tr) { netejaDrop(); return; }
+  var baix = tr.classList.contains('drop-baix');
+  netejaDrop();
+  mouPersona(origen, tr.getAttribute('data-fila'), baix);
+});
+document.addEventListener('dragend', function () { filaArr = null; netejaDrop(); });
 
 inici();
 </script>
