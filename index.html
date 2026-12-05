@@ -290,6 +290,35 @@ body.fit .peu-horari{display:none}
   .ajuda-plan,.plan-botons .ll{display:none}
   .plan-botons .btn svg{width:16px;height:16px}
 }
+
+/* Formació */
+.card.form-it{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.form-it b{font-size:15px}
+.form-preg{font-size:18px;font-weight:600;line-height:1.35;font-family:'Space Grotesk',Inter,sans-serif}
+.form-ops{display:flex;flex-direction:column;gap:8px}
+.form-op{min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--linia2);background:#fff;text-align:left;font-weight:500;cursor:pointer;line-height:1.35}
+.form-op:hover:not(:disabled){border-color:var(--verd)}
+.form-op:disabled{cursor:default}
+.form-op.ok{border-color:var(--ok-t);background:var(--ok-b);color:var(--ok-t);font-weight:700}
+.form-op.ko{border-color:var(--ko-t);background:var(--ko-b);color:var(--ko-t)}
+.termes{display:flex;flex-direction:column;gap:6px}
+.terme{background:#fff;border:1px solid var(--linia);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:30px 1fr;gap:3px 8px;font-size:14px}
+.terme .ll{font-size:11px;font-weight:700;color:var(--gris);letter-spacing:.04em;padding-top:2px}
+.terme .ca{font-weight:700;color:var(--verd)}
+.fitxa{background:var(--verd-clar);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+.fitxa ul{margin:0;padding-left:18px}
+.rank{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--linia);border-radius:14px;padding:10px 12px}
+.rank.jo{border:2px solid var(--verd)}
+.rank .pos{width:30px;height:30px;border-radius:15px;background:var(--suau);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.rank .pos.p1{background:#F2C94C}.rank .pos.p2{background:#D9DDE0}.rank .pos.p3{background:#E8B48A}
+.rank .qui{flex:1;min-width:0;display:flex;flex-direction:column}
+.rank .qui span{font-size:12.5px;color:var(--gris)}
+.rank .pts{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700}
+.xifres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.xifra{background:#fff;border:1px solid var(--linia);border-radius:14px;padding:10px;text-align:center}
+.xifra b{display:block;font-family:'Space Grotesk',sans-serif;font-size:24px}
+.xifra span{font-size:12px;color:var(--gris)}
+.catbar{display:grid;grid-template-columns:1fr 56px;gap:4px 10px;align-items:center;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -405,6 +434,7 @@ var ICO = {
   swap: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
   doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
   grid: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+  form: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
   cog: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   esq: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   dre: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
@@ -429,6 +459,8 @@ function errMsg(e) {
   var m = (e && (e.message || e.error_description || e.error)) || 'Error inesperat';
   if (/row-level security|permission denied/i.test(m)) return 'No tens permís per fer això.';
   if (/check constraint "torn_hores_valides"|sollicitud_coherent|plantilla_hores_valides/.test(m)) return 'Les hores no són vàlides (la pausa ha de ser d’1 a 3 h).';
+  if (/form_opcions_valides/.test(m)) return 'Alguna pregunta té opcions o resposta correcta no vàlides.';
+  if (/function public\.formacio_|relation "public\.form_|Could not find the function/i.test(m)) return 'El mòdul de formació encara no està instal·lat a la base de dades.';
   if (/duplicate key/.test(m)) return 'Aquest registre ja existeix.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Sense connexió. Torna-ho a provar.';
   return m;
@@ -443,7 +475,7 @@ var sb = null;
 var S = {
   user: null, me: null, dir: {}, vista: 'horari',
   setmana: dilluns(new Date()), setmanaPlan: dilluns(addDays(new Date(), 7)),
-  filtreDocs: 'tots', filtreTreb: '', badges: { sol: 0 }, canal: null, modal: null, intents: 0, bloqueigFins: 0
+  filtreDocs: 'tots', filtreTreb: '', badges: { sol: 0, form: 0 }, form: null, canal: null, modal: null, intents: 0, bloqueigFins: 0
 };
 function esSup() { return S.me && (S.me.rol === 'supervisor' || S.me.rol === 'admin'); }
 function esAdmin() { return S.me && S.me.rol === 'admin'; }
@@ -451,8 +483,9 @@ function gestionaDocs() { return S.me && (S.me.rol === 'admin' || S.me.gestiona_
 function nom(id) { return (S.dir[id] && S.dir[id].nom) || (S.me && id === S.me.id ? S.me.nom : 'Usuari'); }
 
 function pestanyes() {
-  var p = [{ id: 'horari', txt: 'Horari', ico: ICO.cal }, { id: 'sollicituds', txt: 'Sol·licituds', ico: ICO.swap, badge: true }];
+  var p = [{ id: 'horari', txt: 'Horari', ico: ICO.cal }, { id: 'sollicituds', txt: 'Sol·licituds', ico: ICO.swap, badge: 'sol' }];
   if (esSup()) p.push({ id: 'planificacio', txt: 'Planificació', ico: ICO.grid });
+  p.push({ id: 'formacio', txt: 'Formació', ico: ICO.form, badge: 'form' });
   p.push({ id: 'documents', txt: 'Documents', ico: ICO.doc });
   if (esAdmin()) p.push({ id: 'configuracio', txt: 'Configuració', ico: ICO.cog });
   return p;
@@ -526,6 +559,7 @@ async function entra(user) {
   S.vista = pestanyes().some(function (p) { return p.id === v; }) ? v : (esSup() ? 'sollicituds' : 'horari');
   subscriu();
   pinta();
+  comprovaFormacio(true);
 }
 
 async function carregaDirectori() {
@@ -565,7 +599,8 @@ function pinta() {
   var tabs = pestanyes();
   var links = function (cls) {
     return tabs.map(function (t) {
-      var b = t.badge && S.badges.sol ? '<span class="badge" aria-label="' + S.badges.sol + ' pendents">' + S.badges.sol + '</span>' : '';
+      var nb = t.badge ? S.badges[t.badge] : 0;
+      var b = nb ? '<span class="badge" aria-label="' + nb + ' pendents">' + nb + '</span>' : '';
       return '<a href="#' + t.id + '"' + (S.vista === t.id ? ' aria-current="page"' : '') + '>' + (cls === 'b' ? t.ico : '') + esc(t.txt) + b + '</a>';
     }).join('');
   };
@@ -582,12 +617,15 @@ function pinta() {
   calculaBadges();
 }
 function actualitzaBadges() {
-  document.querySelectorAll('a[href="#sollicituds"]').forEach(function (a) {
-    var b = a.querySelector('.badge');
-    if (S.badges.sol) {
-      if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); }
-      b.textContent = S.badges.sol; b.setAttribute('aria-label', S.badges.sol + ' pendents');
-    } else if (b) b.remove();
+  [['sollicituds', 'sol'], ['formacio', 'form']].forEach(function (par) {
+    var n = S.badges[par[1]];
+    document.querySelectorAll('a[href="#' + par[0] + '"]').forEach(function (a) {
+      var b = a.querySelector('.badge');
+      if (n) {
+        if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); }
+        b.textContent = n; b.setAttribute('aria-label', n + ' pendents');
+      } else if (b) b.remove();
+    });
   });
 }
 
@@ -596,7 +634,7 @@ async function pintaVista() {
   var el = document.getElementById('vista'); if (!el) return;
   var id = ++pintant;
   document.body.classList.toggle('fit', S.vista === 'horari');
-  var fn = { horari: vHorari, sollicituds: vSollicituds, planificacio: vPlanificacio, documents: vDocuments, configuracio: vConfiguracio }[S.vista] || vHorari;
+  var fn = { horari: vHorari, sollicituds: vSollicituds, planificacio: vPlanificacio, documents: vDocuments, configuracio: vConfiguracio, formacio: vFormacio }[S.vista] || vHorari;
   try {
     var html = await fn();
     if (id !== pintant) return; /* una pintada més nova ja ha començat */
@@ -1389,6 +1427,222 @@ async function canviaPin(form) {
 }
 
 /* =====================================================================
+   VISTA: FORMACIÓ (preguntes diàries, classificació, glossari, gestió)
+   ===================================================================== */
+var IT_FORM = { producte: 'Producte', catala: 'Català de botiga' };
+var CAT_FORM = {
+  esquis: 'Esquís', botes: 'Botes d’esquí', fixacions: 'Fixacions', taules: 'Snowboard',
+  atencio: 'Atenció al client', caixa: 'Caixa i pagaments', lloguer: 'Lloguer',
+  mercats: 'Clients i mercats', taller: 'Taller', andorra: 'Andorra', vocabulari: 'Vocabulari tècnic'
+};
+function catForm(c) { return CAT_FORM[c] || (c ? c.charAt(0).toUpperCase() + c.slice(1) : ''); }
+function participaForm() { return S.me && S.me.rol === 'treballador'; }
+function totalPendents() { var p = S.form && S.form.pendents || {}; return (p.producte || 0) + (p.catala || 0); }
+
+/* Consulta l'estat i, si toca (1 cop al dia), obre la targeta automàticament */
+async function comprovaFormacio(automatic) {
+  if (!participaForm()) return;
+  try {
+    var r = await sb.rpc('formacio_estat');
+    if (r.error || !r.data || !r.data.participa) return;
+    S.form = r.data;
+    S.badges.form = totalPendents(); actualitzaBadges();
+    var clau = 'te_form_dia_' + S.me.id;
+    if (automatic && totalPendents() > 0 && llegeix(clau) !== avui() && !S.modal) {
+      guarda(clau, avui());
+      modalFormacioDia();
+    }
+  } catch (e) { /* mòdul no instal·lat: no molestem */ }
+}
+
+function blocPendents(boto) {
+  var p = S.form && S.form.pendents || {};
+  return ['producte', 'catala'].map(function (it) {
+    var n = p[it] || 0;
+    return '<div class="card form-it"><div><b>' + IT_FORM[it] + '</b><br><span class="hint">' +
+      (n ? n + (n === 1 ? ' pregunta pendent' : ' preguntes pendents') : 'Fet per avui ✓') + '</span></div>' +
+      (n ? '<button class="btn prim small" data-act="form-comenca" data-it="' + it + '">' + boto + '</button>' : '<span class="tag ok">Al dia</span>') + '</div>';
+  }).join('');
+}
+
+function modalFormacioDia() {
+  obreModal(capModal('Formació del dia') +
+    '<div class="sheet-cos">' +
+      '<p style="margin:0;line-height:1.45">Una pregunta de <b>producte</b> i una de <b>català de botiga</b> cada dia. Si avui no pots, s’acumulen (fins a 7 de cada).</p>' +
+      blocPendents('Començar') +
+    '</div>' +
+    '<div class="sheet-peu"><button class="btn full" data-act="tanca">Ara no</button></div>');
+}
+
+async function obrePregunta(it) {
+  var p = q(await sb.rpc('formacio_pregunta', { p_itinerari: it }));
+  if (!p) { toast('No hi ha cap pregunta pendent d’aquest tema'); await comprovaFormacio(false); if (S.vista === 'formacio') pintaVista(); tancaModal(); return; }
+  S.formPreg = p; S.formUltim = it;
+  obreModal(capModal(IT_FORM[p.itinerari]) +
+    '<div class="sheet-cos">' +
+      '<div class="row" style="flex-wrap:wrap"><span class="tag neutre">' + esc(catForm(p.categoria)) + '</span>' +
+        (p.producte ? '<span class="tag neutre">' + esc(p.producte) + '</span>' : '') +
+        '<span class="hint" style="margin-left:auto">' + p.pendents + ' pendent' + (p.pendents === 1 ? '' : 's') + '</span></div>' +
+      '<div class="form-preg">' + esc(p.enunciat) + '</div>' +
+      '<div class="form-ops" id="form-ops">' + p.opcions.map(function (o, i) {
+        return '<button class="form-op" data-act="form-opcio" data-i="' + i + '">' + esc(o) + '</button>';
+      }).join('') + '</div>' +
+      '<div id="form-res"></div>' +
+    '</div>' +
+    '<div class="sheet-peu" id="form-peu"><button class="btn full" data-act="form-tanca">Ara no</button></div>');
+}
+
+function htmlTermes(termes) {
+  if (!termes || !termes.length) return '';
+  return '<div class="termes">' + termes.map(function (t) {
+    return '<div class="terme"><span class="ll">CA</span><span class="ca">' + esc(t.ca) + '</span>' +
+      (t.es ? '<span class="ll">ES</span><span>' + esc(t.es) + '</span>' : '') +
+      (t.fr ? '<span class="ll">FR</span><span>' + esc(t.fr) + '</span>' : '') +
+      (t.en ? '<span class="ll">EN</span><span>' + esc(t.en) + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+
+async function respon(el) {
+  var p = S.formPreg; if (!p) return;
+  var i = parseInt(el.getAttribute('data-i'), 10);
+  var botons = document.querySelectorAll('#form-ops .form-op');
+  botons.forEach(function (b) { b.disabled = true; });
+  var r;
+  try { r = q(await sb.rpc('formacio_respon', { p_pregunta: p.id, p_opcio: i })); }
+  catch (e) { botons.forEach(function (b) { b.disabled = false; }); throw e; }
+  S.formPreg = null;
+  botons.forEach(function (b, k) {
+    if (k === r.opcio_correcta) b.classList.add('ok');
+    else if (k === i) b.classList.add('ko');
+  });
+  var f = r.fitxa;
+  document.getElementById('form-res').innerHTML =
+    '<div class="msg-box ' + (r.correcta ? 'ok' : 'ko') + '" role="status" style="font-size:15px">' + (r.correcta ? 'Correcte! 👏' : 'No és correcte. La bona és la marcada en verd.') + '</div>' +
+    (r.explicacio ? '<p style="margin:12px 0 0;line-height:1.5">' + esc(r.explicacio) + '</p>' : '') +
+    (r.termes && r.termes.length ? '<h3 class="sec-title" style="margin-top:14px">Com es diu</h3>' + htmlTermes(r.termes) : '') +
+    (f ? '<h3 class="sec-title" style="margin-top:14px">Fitxa ràpida' + (r.producte ? ' · ' + esc(r.producte) : '') + '</h3><div class="fitxa">' +
+      (f.per_a_qui ? '<div><b>Per a qui:</b> ' + esc(f.per_a_qui) + '</div>' : '') +
+      (f.arguments && f.arguments.length ? '<div><b>Arguments de venda:</b><ul>' + f.arguments.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (f.venda_creuada ? '<div><b>Venda creuada:</b> ' + esc(f.venda_creuada) + '</div>' : '') + '</div>' : '');
+  await comprovaFormacio(false);
+  var mes = totalPendents();
+  document.getElementById('form-peu').innerHTML = mes
+    ? '<button class="btn" data-act="form-tanca">Prou per avui</button><button class="btn prim" style="flex:1" data-act="form-seguent">Següent (' + mes + ')</button>'
+    : '<button class="btn prim full" data-act="form-tanca">Fet! Tot al dia ✓</button>';
+}
+
+async function seguentPregunta() {
+  var p = S.form && S.form.pendents || {};
+  var altre = S.formUltim === 'producte' ? 'catala' : 'producte';
+  var it = p[altre] ? altre : (p[S.formUltim] ? S.formUltim : null);
+  if (!it) return tancaFormacio();
+  await obrePregunta(it);
+}
+function tancaFormacio() { tancaModal(); if (S.vista === 'formacio') pintaVista(); }
+
+function ratxa(dies) {
+  if (!dies || !dies.length) return 0;
+  var set = {}; dies.forEach(function (d) { set[d] = 1; });
+  var d = new Date(), n = 0;
+  if (!set[ymd(d)]) d = addDays(d, -1);
+  while (set[ymd(d)]) { n++; d = addDays(d, -1); }
+  return n;
+}
+function pct(a, t) { return t ? Math.round(100 * a / t) : 0; }
+
+async function vFormacio() {
+  var html = '<div class="cap"><h1>Formació</h1></div>';
+  var rk;
+  try { rk = q(await sb.rpc('formacio_ranking')); }
+  catch (e) { return html + '<div class="buit">' + esc(errMsg(e)) + '</div>'; }
+
+  if (participaForm()) {
+    await comprovaFormacio(false);
+    var m = q(await sb.rpc('formacio_meves'));
+    html += '<h2 class="sec-title">Avui</h2>' + blocPendents('Respondre');
+    html += '<h2 class="sec-title" style="margin-top:8px">Les meves dades</h2>' +
+      '<div class="xifres"><div class="xifra"><b>' + m.encerts + '</b><span>encerts</span></div>' +
+      '<div class="xifra"><b>' + pct(m.encerts, m.total) + '%</b><span>de ' + m.total + ' respostes</span></div>' +
+      '<div class="xifra"><b>' + ratxa(m.dies) + '</b><span>dies seguits</span></div></div>';
+    if (m.categories.length) {
+      html += '<div class="card" style="gap:10px">' + m.categories.map(function (c) {
+        var pc = pct(c.encerts, c.total);
+        return '<div class="catbar"><span>' + esc(catForm(c.categoria)) + ' <span class="hint">· ' + IT_FORM[c.itinerari] + '</span></span><b style="text-align:right">' + pc + '%</b>' +
+          '<div class="barra" style="grid-column:1/-1"><span style="left:0;width:' + pc + '%;background:' + (pc >= 70 ? 'var(--verd)' : pc >= 40 ? '#D9A441' : 'var(--ko-t)') + '"></span></div></div>';
+      }).join('') + '</div>';
+    }
+  } else {
+    html += '<p class="hint" style="margin:0">' + (esAdmin() ? 'Com a administrador no participes: gestiones les preguntes més avall.' : 'Els supervisors no participen de moment, però podeu seguir la classificació i el glossari.') + '</p>';
+  }
+
+  html += '<h2 class="sec-title" style="margin-top:8px">Classificació</h2>';
+  html += rk.length ? rk.map(function (r, i) {
+    return '<div class="rank' + (S.me.id === r.id ? ' jo' : '') + '"><span class="pos' + (i < 3 && r.encerts ? ' p' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
+      '<div class="qui"><b>' + esc(r.nom) + '</b><span>' + r.respostes + ' respostes · ' + pct(r.encerts, r.respostes) + '% encerts</span></div>' +
+      (r.pendents ? '<span class="tag pendent" title="Preguntes pendents">' + r.pendents + ' pend.</span>' : '') +
+      '<span class="pts" aria-label="' + r.encerts + ' encerts">' + r.encerts + '</span></div>';
+  }).join('') : '<div class="buit">Encara no hi ha ningú a la classificació.</div>';
+
+  var gl = q(await sb.rpc('formacio_glossari'));
+  var vist = {}, termes = [];
+  gl.forEach(function (g) { (g.termes || []).forEach(function (t) { var k = (t.ca || '').toLowerCase(); if (k && !vist[k]) { vist[k] = 1; termes.push(t); } }); });
+  termes.sort(function (a, b) { return a.ca.localeCompare(b.ca, 'ca'); });
+  S.formGlossari = termes;
+  html += '<h2 class="sec-title" style="margin-top:8px">Glossari (' + termes.length + ')</h2>' +
+    (participaForm() ? '<p class="hint" style="margin:0">S’hi afegeixen els termes de les preguntes que vas responent.</p>' : '') +
+    (termes.length ? '<label class="sr" for="gl-cerca">Cercar al glossari</label><input id="gl-cerca" class="inp" type="search" placeholder="Cerca en qualsevol idioma…" data-change="gloss-cerca">' +
+      '<div id="gl-llista">' + htmlTermes(termes) + '</div>' : '<div class="buit">Encara buit.</div>');
+
+  if (esAdmin()) html += await htmlGestioFormacio();
+  return html;
+}
+
+function filtraGlossari(txt) {
+  var t = txt.trim().toLowerCase();
+  var l = (S.formGlossari || []).filter(function (x) {
+    return !t || [x.ca, x.es, x.fr, x.en].some(function (v) { return v && v.toLowerCase().indexOf(t) >= 0; });
+  });
+  var el = document.getElementById('gl-llista');
+  if (el) el.innerHTML = l.length ? htmlTermes(l) : '<div class="buit">Cap resultat.</div>';
+}
+
+/* ---------- Gestió (admin) ---------- */
+async function htmlGestioFormacio() {
+  var ll = q(await sb.rpc('formacio_admin_llista'));
+  var f = S.filtreForm || 'tots';
+  var vis = ll.filter(function (p) { return f === 'tots' || (f === 'revisar' ? p.revisar || !p.activa : p.itinerari === f); });
+  if (f === 'fallades') vis = ll.filter(function (p) { return p.respostes > 0; }).sort(function (a, b) { return (a.encerts / a.respostes) - (b.encerts / b.respostes); });
+  var html = '<h2 class="sec-title" style="margin-top:18px">Gestió de preguntes (admin)</h2>' +
+    '<form class="card" data-form="form-importa" novalidate style="gap:10px"><b>Importar preguntes (JSON)</b>' +
+      '<p class="hint" style="margin:0">Enganxa el bloc que et preparo amb cada fitxa. Si una "clau" ja existeix, s’actualitza. Les marcades per revisar entren desactivades.</p>' +
+      '<label class="sr" for="fi-json">JSON</label><textarea id="fi-json" name="json" class="inp" rows="5" placeholder="[ { &quot;clau&quot;: … } ]" style="font-family:monospace;font-size:12.5px"></textarea>' +
+      '<div id="fi-err" class="msg-box ko hidden" role="alert"></div>' +
+      '<button class="btn prim" type="submit">Importar</button></form>' +
+    '<div class="chips" role="group" aria-label="Filtrar preguntes">' + [['tots', 'Totes (' + ll.length + ')'], ['producte', 'Producte'], ['catala', 'Català'], ['revisar', 'Per revisar / inactives'], ['fallades', 'Més fallades']].map(function (c) {
+      return '<button class="chip" data-act="form-filtre" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>';
+  html += vis.length ? vis.map(function (p) {
+    return '<div class="card" style="' + (p.activa ? '' : 'opacity:.75') + '"><div class="row between" style="align-items:flex-start"><span class="hint">' + IT_FORM[p.itinerari] + ' · ' + esc(catForm(p.categoria)) + (p.producte ? ' · ' + esc(p.producte) : '') + '</span>' +
+      '<span class="row">' + (p.revisar ? '<span class="tag pendent">Revisar</span>' : '') + (p.respostes ? '<span class="tag neutre">' + pct(p.encerts, p.respostes) + '% · ' + p.respostes + '</span>' : '') + '</span></div>' +
+      '<b style="line-height:1.35">' + esc(p.enunciat) + '</b>' +
+      '<span class="hint">✓ ' + esc(p.opcions[p.correcta]) + '</span>' +
+      '<div class="row" style="justify-content:flex-end"><button class="btn small ko" data-act="form-esborra" data-id="' + p.id + '">' + ICO.paperera + '</button>' +
+      '<button class="btn small' + (p.activa ? '' : ' prim') + '" data-act="form-activa" data-id="' + p.id + '" data-v="' + (p.activa ? 0 : 1) + '">' + (p.activa ? 'Desactivar' : (p.revisar ? 'Revisada · activar' : 'Activar')) + '</button></div></div>';
+  }).join('') : '<div class="buit">Cap pregunta en aquest filtre.</div>';
+  return html;
+}
+
+async function importaFormacio(form) {
+  var err = document.getElementById('fi-err'), txt = E(form, 'json').value.trim(), dades;
+  function mostra(m) { err.textContent = m; err.classList.remove('hidden'); }
+  if (!txt) return mostra('Enganxa primer el JSON.');
+  try { dades = JSON.parse(txt); } catch (e) { return mostra('El JSON no és vàlid: ' + e.message); }
+  if (!Array.isArray(dades)) dades = [dades];
+  var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Important…';
+  try { var n = q(await sb.rpc('formacio_importa', { p_dades: dades })); toast(n + ' preguntes importades'); pintaVista(); }
+  catch (e) { mostra(errMsg(e)); btn.disabled = false; btn.textContent = 'Importar'; }
+}
+
+/* =====================================================================
    ESDEVENIMENTS (delegats)
    ===================================================================== */
 document.addEventListener('click', async function (e) {
@@ -1495,6 +1749,21 @@ document.addEventListener('click', async function (e) {
         await accioUsuari({ accio: 'activar', id: el.getAttribute('data-id'), actiu: act }, act ? 'Usuari activat' : 'Usuari desactivat', true); break;
       }
       case 'plantilla-edita': await modalPlantilla(el.getAttribute('data-id')); break;
+      case 'form-comenca': await obrePregunta(el.getAttribute('data-it')); break;
+      case 'form-opcio': await respon(el); break;
+      case 'form-seguent': await seguentPregunta(); break;
+      case 'form-tanca': tancaFormacio(); break;
+      case 'form-filtre': S.filtreForm = el.getAttribute('data-f'); pintaVista(); break;
+      case 'form-activa': {
+        var on = el.getAttribute('data-v') === '1', canvi = { activa: on };
+        if (on) canvi.revisar = false;
+        q(await sb.from('form_preguntes').update(canvi).eq('id', el.getAttribute('data-id')));
+        toast(on ? 'Pregunta activada' : 'Pregunta desactivada'); pintaVista(); break;
+      }
+      case 'form-esborra':
+        if (!confirm('Esborrar aquesta pregunta i les seves respostes? Si només vols treure-la, desactiva-la.')) break;
+        q(await sb.from('form_preguntes').delete().eq('id', el.getAttribute('data-id')));
+        toast('Pregunta esborrada'); pintaVista(); break;
       case 'esborra-plantilla':
         if (!confirm('Esborrar aquesta plantilla?')) break;
         q(await sb.from('plantilles').delete().eq('id', el.getAttribute('data-id')));
@@ -1517,6 +1786,7 @@ document.addEventListener('submit', async function (e) {
     else if (tipus === 'edita-usuari') await desaUsuari(f);
     else if (tipus === 'plantilla') await desaPlantilla(f);
     else if (tipus === 'canvia-pin') await canviaPin(f);
+    else if (tipus === 'form-importa') await importaFormacio(f);
   } catch (err) { toast(errMsg(err), true); }
 });
 
@@ -1527,6 +1797,7 @@ function enCanvi(e) {
   else if (c === 'ns-data' && e.type === 'change') omplirTornActual();
   else if (c === 'cel-hores') validaCel();
   else if (c === 'doc-titol') titolDoc();
+  else if (c === 'gloss-cerca') filtraGlossari(el.value);
   else if (c === 'filtre-treb' && e.type === 'change') { S.filtreTreb = el.value; pintaVista(); }
   else if (c === 'mostra-sup' && e.type === 'change') { guarda('te_mostra_sup', el.checked ? '1' : '0'); pintaVista(); }
 }
