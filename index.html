@@ -71,6 +71,7 @@ textarea.inp{padding:12px 14px;resize:vertical;min-height:72px}
 .topnav a[aria-current="page"]{background:rgba(255,255,255,.16);font-weight:700}
 main.view{flex:1;width:100%;max-width:640px;margin:0 auto;padding:18px 16px 110px;display:flex;flex-direction:column;gap:14px}
 main.view.wide{max-width:1280px}
+main.view.ample{max-width:1000px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--linia);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 8px max(10px,env(safe-area-inset-bottom))}
 .bottomnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;text-decoration:none;color:var(--gris);font-size:11.5px;font-weight:500}
 .bottomnav a[aria-current="page"]{color:var(--verd);font-weight:700}
@@ -320,6 +321,28 @@ body.fit .peu-horari{display:none}
 .xifra span{font-size:12px;color:var(--gris)}
 .catbar{display:grid;grid-template-columns:1fr 56px;gap:4px 10px;align-items:center;font-size:13.5px}
 
+
+/* Guia de producte */
+details.plega summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+details.plega summary::-webkit-details-marker{display:none}
+details.plega summary::after{content:'+';font-weight:700;color:var(--verd);font-size:20px;line-height:1}
+details.plega[open] summary::after{content:'–'}
+.ori{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--suau);font-size:14px;line-height:1.4}
+.ori .si{font-weight:700;color:var(--verd-fosc)}
+.comp-wrap{overflow-x:auto;background:#fff;border:1px solid var(--linia);border-radius:14px}
+table.comp{border-collapse:collapse;font-size:13px;min-width:100%}
+table.comp th,table.comp td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--suau);white-space:nowrap;vertical-align:top}
+table.comp thead th{background:#F7F9FB;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--gris)}
+table.comp tbody th{position:sticky;left:0;background:#fff;font-weight:500;white-space:normal;min-width:130px;max-width:160px;border-right:1px solid var(--linia)}
+table.comp tbody tr{cursor:pointer}
+table.comp tbody tr:hover td,table.comp tbody tr:hover th{background:var(--verd-clar)}
+table.comp tr.inactiu{opacity:.5}
+.card.dades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.card.dades div{display:flex;flex-direction:column;gap:1px}
+.card.dades b{font-size:14px}
+.seg.idioma{grid-auto-columns:44px;padding:3px;flex:0 0 auto}
+.seg.idioma button{min-height:36px;font-size:12.5px}
+.sug{display:flex;flex-direction:column;gap:6px}
 /* Logo de la botiga */
 .logo-pill{background:#fff;border-radius:10px;padding:3px 8px;display:flex;align-items:center;height:42px}
 .logo-pill img{height:36px;width:auto;display:block}
@@ -641,6 +664,7 @@ async function pintaVista() {
   var el = document.getElementById('vista'); if (!el) return;
   var id = ++pintant;
   document.body.classList.toggle('fit', S.vista === 'horari');
+  el.classList.toggle('ample', S.vista === 'formacio' && S.formSub === 'guia');
   var fn = { horari: vHorari, sollicituds: vSollicituds, planificacio: vPlanificacio, documents: vDocuments, configuracio: vConfiguracio, formacio: vFormacio }[S.vista] || vHorari;
   try {
     var html = await fn();
@@ -1558,7 +1582,11 @@ function ratxa(dies) {
 function pct(a, t) { return t ? Math.round(100 * a / t) : 0; }
 
 async function vFormacio() {
-  var html = '<div class="cap"><h1>Formació</h1></div>';
+  var sub = S.formSub || 'entrenament';
+  var html = '<div class="cap"><h1>Formació</h1></div>' +
+    '<div class="seg" role="group" aria-label="Apartat">' + [['entrenament', 'Entrenament'], ['guia', 'Guia de producte']].map(function (x) {
+      return '<button data-act="form-sub" data-s="' + x[0] + '" aria-pressed="' + (sub === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (sub === 'guia') return html + await htmlGuia();
   var rk;
   try { rk = q(await sb.rpc('formacio_ranking')); }
   catch (e) { return html + '<div class="buit">' + esc(errMsg(e)) + '</div>'; }
@@ -1591,6 +1619,8 @@ async function vFormacio() {
       '<span class="pts" aria-label="' + r.encerts + ' encerts">' + r.encerts + '</span></div>';
   }).join('') : '<div class="buit">Encara no hi ha ningú a la classificació.</div>';
 
+  if (S.me.rol === 'supervisor' || esAdmin()) html += await htmlSuggeriments();
+
   var gl = q(await sb.rpc('formacio_glossari'));
   var vist = {}, termes = [];
   gl.forEach(function (g) { (g.termes || []).forEach(function (t) { var k = (t.ca || '').toLowerCase(); if (k && !vist[k]) { vist[k] = 1; termes.push(t); } }); });
@@ -1622,7 +1652,7 @@ async function htmlGestioFormacio() {
   if (f === 'fallades') vis = ll.filter(function (p) { return p.respostes > 0; }).sort(function (a, b) { return (a.encerts / a.respostes) - (b.encerts / b.respostes); });
   var html = '<h2 class="sec-title" style="margin-top:18px">Gestió de preguntes (admin)</h2>' +
     '<form class="card" data-form="form-importa" novalidate style="gap:10px"><b>Importar preguntes (JSON)</b>' +
-      '<p class="hint" style="margin:0">Enganxa el bloc que et preparo amb cada fitxa. Si una "clau" ja existeix, s’actualitza. Les marcades per revisar entren desactivades.</p>' +
+      '<p class="hint" style="margin:0">Enganxa el bloc que et preparo amb cada fitxa: una llista [ … ] de preguntes, o un objet { "categories", "productes" } per a la guia. Si una "clau" ja existeix, s’actualitza. Les preguntes marcades per revisar entren desactivades.</p>' +
       '<label class="sr" for="fi-json">JSON</label><textarea id="fi-json" name="json" class="inp" rows="5" placeholder="[ { &quot;clau&quot;: … } ]" style="font-family:monospace;font-size:12.5px"></textarea>' +
       '<div id="fi-err" class="msg-box ko hidden" role="alert"></div>' +
       '<button class="btn prim" type="submit">Importar</button></form>' +
@@ -1644,10 +1674,173 @@ async function importaFormacio(form) {
   function mostra(m) { err.textContent = m; err.classList.remove('hidden'); }
   if (!txt) return mostra('Enganxa primer el JSON.');
   try { dades = JSON.parse(txt); } catch (e) { return mostra('El JSON no és vàlid: ' + e.message); }
+  var btn = form.querySelector('button[type=submit]');
+  if (dades && !Array.isArray(dades) && (dades.categories || dades.productes)) {
+    btn.disabled = true; btn.textContent = 'Important…';
+    try { var g = q(await sb.rpc('formacio_importa_guia', { p: dades })); S.guia = null; toast('Guia: ' + g.categories + ' categories i ' + g.productes + ' productes'); pintaVista(); }
+    catch (e) { mostra(errMsg(e)); btn.disabled = false; btn.textContent = 'Importar'; }
+    return;
+  }
   if (!Array.isArray(dades)) dades = [dades];
-  var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Important…';
+  btn.disabled = true; btn.textContent = 'Important…';
   try { var n = q(await sb.rpc('formacio_importa', { p_dades: dades })); toast(n + ' preguntes importades'); pintaVista(); }
   catch (e) { mostra(errMsg(e)); btn.disabled = false; btn.textContent = 'Importar'; }
+}
+
+
+
+/* ---------- Suggeriments (supervisors → admin) ---------- */
+var TIPUS_SUG = { concepte: 'Concepte', paraula: 'Paraula o expressió', idea: 'Idea' };
+var ESTAT_SUG = { nova: ['Nova', 'pendent'], feta: ['Feta', 'ok'], descartada: ['Descartada', 'neutre'] };
+async function htmlSuggeriments() {
+  var ll;
+  try { ll = q(await sb.rpc('formacio_suggeriments')); } catch (e) { return ''; }
+  var noves = ll.filter(function (x) { return x.estat === 'nova'; }).length;
+  var html = '<h2 class="sec-title" style="margin-top:8px">Suggeriments per a les preguntes' + (esAdmin() && noves ? ' <span class="badge" style="vertical-align:1px">' + noves + '</span>' : '') + '</h2>' +
+    '<form class="card" data-form="suggeriment" novalidate style="gap:10px">' +
+      '<p class="hint" style="margin:0">Proposa un concepte, una paraula o una idea que t’agradaria que sortís a les preguntes diàries. L’administrador la revisarà.</p>' +
+      '<div class="grid2"><div class="field"><label for="sg-tipus">Tipus</label><select id="sg-tipus" name="tipus" class="inp">' +
+        Object.keys(TIPUS_SUG).map(function (k) { return '<option value="' + k + '">' + TIPUS_SUG[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="sg-it">Tema</label><select id="sg-it" name="itinerari" class="inp"><option value="">Qualsevol</option><option value="producte">Producte</option><option value="catala">Català de botiga</option></select></div></div>' +
+      '<div class="field"><label for="sg-text">Què proposes?</label><textarea id="sg-text" name="text" class="inp" maxlength="600" rows="3" placeholder="P. ex.: diferència entre pells de mohair i de niló"></textarea></div>' +
+      '<div id="sg-err" class="msg-box ko hidden" role="alert"></div>' +
+      '<button class="btn prim" type="submit">Enviar suggeriment</button></form>';
+  if (!ll.length) return html + '<p class="hint" style="margin:0">' + (esAdmin() ? 'Encara no hi ha cap suggeriment.' : 'Encara no has enviat cap suggeriment.') + '</p>';
+  html += ll.map(function (x) {
+    var e = ESTAT_SUG[x.estat] || [x.estat, 'neutre'];
+    return '<div class="card sug"><div class="row between" style="align-items:flex-start"><span class="hint">' + (esAdmin() ? esc(x.autor) + ' · ' : '') + esc(TIPUS_SUG[x.tipus] || x.tipus) + (x.itinerari ? ' · ' + IT_FORM[x.itinerari] : '') + ' · ' + esc(quan(x.creada_el)) + '</span>' +
+      '<span class="tag ' + e[1] + '">' + e[0] + '</span></div><span style="line-height:1.4">' + esc(x.text) + '</span>' +
+      (x.resposta ? '<span class="hint"><b>Resposta:</b> ' + esc(x.resposta) + '</span>' : '') +
+      (esAdmin() && x.estat === 'nova' ? '<div class="row" style="flex-wrap:wrap"><label class="sr" for="sug-r-' + x.id + '">Resposta</label><input id="sug-r-' + x.id + '" class="inp" style="flex:1;min-height:40px;min-width:160px" placeholder="Resposta (opcional)">' +
+        '<button class="btn small" data-act="sug-resol" data-id="' + x.id + '" data-e="descartada">Descartar</button><button class="btn small prim" data-act="sug-resol" data-id="' + x.id + '" data-e="feta">Feta</button></div>' : '') +
+      (esAdmin() && x.estat !== 'nova' ? '<div class="row" style="justify-content:flex-end"><button class="btn small" data-act="sug-resol" data-id="' + x.id + '" data-e="nova">Tornar a obrir</button></div>' : '') +
+      '</div>';
+  }).join('');
+  return html;
+}
+async function enviaSuggeriment(form) {
+  var err = document.getElementById('sg-err'), txt = E(form, 'text').value.trim();
+  if (txt.length < 3) { err.textContent = 'Escriu una mica més de detall.'; err.classList.remove('hidden'); return; }
+  var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+  try { q(await sb.rpc('formacio_suggereix', { p_tipus: E(form, 'tipus').value, p_itinerari: E(form, 'itinerari').value, p_text: txt })); toast('Suggeriment enviat. Gràcies!'); pintaVista(); }
+  catch (e) { err.textContent = errMsg(e); err.classList.remove('hidden'); btn.disabled = false; }
+}
+
+/* ---------- Guia de producte ---------- */
+var UIG = {
+  ca: { guiaBuida: 'La guia encara està buida.', cerca: 'Cerca un model…', resultats: 'Resultats', capModel: 'Cap model trobat.',
+    conceptes: 'Conceptes clau', orientar: 'Com orientar el client', comparador: 'Comparador', model: 'Model', tots: 'Tots',
+    toca: 'Toca un model per veure la fitxa ràpida. Llisca la taula cap als costats.', senseModels: 'Encara no hi ha models en aquesta categoria.',
+    perQui: 'Per a qui', args: 'Arguments de venda', vc: 'Venda creuada', diu: 'Si el client diu…', revisar: 'Dades a revisar',
+    inactiu: 'Inactiu', amagar: 'Amagar aquest model al personal', mostrar: 'Tornar a mostrar al personal' },
+  es: { guiaBuida: 'La guía aún está vacía.', cerca: 'Busca un modelo…', resultats: 'Resultados', capModel: 'Ningún modelo encontrado.',
+    conceptes: 'Conceptos clave', orientar: 'Cómo orientar al cliente', comparador: 'Comparador', model: 'Modelo', tots: 'Todos',
+    toca: 'Toca un modelo para ver la ficha rápida. Desliza la tabla hacia los lados.', senseModels: 'Todavía no hay modelos en esta categoría.',
+    perQui: 'Para quién', args: 'Argumentos de venta', vc: 'Venta cruzada', diu: 'Si el cliente dice…', revisar: 'Datos a revisar',
+    inactiu: 'Inactivo', amagar: 'Ocultar este modelo al personal', mostrar: 'Volver a mostrar al personal' }
+};
+function GL() { if (!S.guiaLang) S.guiaLang = llegeix('te_guia_lang') === 'es' ? 'es' : 'ca'; return S.guiaLang; }
+function UG(k) { return UIG[GL()][k]; }
+/* Text en l'idioma triat; si no hi ha traducció, en català */
+function tx(o, f) { var e = o && o.es; if (GL() === 'es' && e && e[f] != null && e[f] !== '' && !(Array.isArray(e[f]) && !e[f].length && o[f] && o[f].length)) return e[f]; return o[f]; }
+function txi(o, llista, i) { var e = o && o.es && o.es[llista]; return (GL() === 'es' && e && e[i]) ? e[i] : o[llista][i]; }
+function nomCamp(c, k) { return (GL() === 'es' && c.es && c.es.camps && c.es.camps[k.k]) || k.n; }
+function valDada(p, k) { var v = (GL() === 'es' && p.es && p.es.dades && p.es.dades[k]) || (p.dades || {})[k]; return v || '–'; }
+function nomSegment(cat, seg) {
+  if (GL() !== 'es') return seg;
+  var p = S.guia.productes.filter(function (x) { return x.categoria === cat && x.segment === seg && x.es && x.es.segment; })[0];
+  return p ? p.es.segment : seg;
+}
+
+async function carregaGuia(forca) {
+  if (!S.guia || forca) S.guia = q(await sb.rpc('formacio_guia')) || { categories: [], productes: [] };
+  return S.guia;
+}
+function catGuia() {
+  var g = S.guia, c = g.categories.filter(function (x) { return x.categoria === S.guiaCat; })[0];
+  if (!c) { c = g.categories[0]; S.guiaCat = c && c.categoria; }
+  return c;
+}
+function prodsGuia(cat) {
+  var t = (S.guiaCerca || '').trim().toLowerCase(), seg = S.guiaSeg || '';
+  return S.guia.productes.filter(function (p) {
+    if (t) return (p.marca + ' ' + p.model + ' ' + (p.segment || '')).toLowerCase().indexOf(t) >= 0;
+    return p.categoria === cat && (!seg || p.segment === seg);
+  });
+}
+async function htmlGuia() {
+  var g;
+  try { g = await carregaGuia(); } catch (e) { return '<div class="buit">' + esc(errMsg(e)) + '</div>'; }
+  if (!g.categories.length) return '<div class="buit">' + UG('guiaBuida') + '</div>';
+  var c = catGuia();
+  var html = '<div class="chips" role="group" aria-label="Categoria">' + g.categories.map(function (x) {
+    return '<button class="chip" data-act="guia-cat" data-c="' + esc(x.categoria) + '" aria-pressed="' + (x.categoria === c.categoria && !S.guiaCerca) + '">' + esc(tx(x, 'titol')) + '</button>'; }).join('') + '</div>' +
+    '<div class="row" style="gap:8px"><label class="sr" for="guia-cerca">' + UG('cerca') + '</label><input id="guia-cerca" class="inp" type="search" style="flex:1" placeholder="' + UG('cerca') + '" value="' + esc(S.guiaCerca || '') + '" data-change="guia-cerca">' +
+      '<div class="seg idioma" role="group" aria-label="Idioma de la guia">' + [['ca', 'CA'], ['es', 'ES']].map(function (l) {
+        return '<button data-act="guia-lang" data-l="' + l[0] + '" aria-pressed="' + (GL() === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div id="guia-cos">' + htmlGuiaCos(c) + '</div>';
+  return html;
+}
+function htmlGuiaCos(c) {
+  if (S.guiaCerca) {
+    var r = prodsGuia(null);
+    return '<h2 class="sec-title">' + UG('resultats') + ' (' + r.length + ')</h2>' + (r.length ? r.map(filaProd).join('') : '<div class="buit">' + UG('capModel') + '</div>');
+  }
+  var intro = tx(c, 'intro');
+  var html = (intro ? '<div class="fitxa">' + esc(intro) + '</div>' : '');
+  if (c.conceptes && c.conceptes.length) {
+    html += '<h2 class="sec-title" style="margin-top:6px">' + UG('conceptes') + '</h2>' + c.conceptes.map(function (k0, i) {
+      var k = txi(c, 'conceptes', i);
+      return '<details class="card plega"><summary><b>' + esc(k.titol) + '</b></summary><p style="margin:0;line-height:1.5">' + esc(k.text) + '</p>' + htmlTermes(k0.termes) + '</details>';
+    }).join('');
+  }
+  if (c.orientacio && c.orientacio.length) {
+    html += '<h2 class="sec-title" style="margin-top:6px">' + UG('orientar') + '</h2>' + c.orientacio.map(function (o0, i) {
+      var o = txi(c, 'orientacio', i);
+      return '<details class="card plega"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(o.pregunta) + '</b></summary>' + o.respostes.map(function (r) {
+        return '<div class="ori"><span class="si">' + esc(r.si) + '</span><span>→ ' + esc(r.aleshores) + '</span></div>'; }).join('') + '</details>';
+    }).join('');
+  }
+  if (c.camps && c.camps.length) {
+    var tots = S.guia.productes.filter(function (p) { return p.categoria === c.categoria; });
+    var segs = []; tots.forEach(function (p) { if (p.segment && segs.indexOf(p.segment) < 0) segs.push(p.segment); });
+    var llista = prodsGuia(c.categoria);
+    html += '<h2 class="sec-title" style="margin-top:6px">' + UG('comparador') + ' (' + llista.length + ')</h2>';
+    if (segs.length > 1) html += '<div class="chips" role="group" aria-label="Filtrar">' + [''].concat(segs).map(function (sg) {
+      return '<button class="chip" data-act="guia-seg" data-s="' + esc(sg) + '" aria-pressed="' + ((S.guiaSeg || '') === sg) + '">' + esc(sg ? nomSegment(c.categoria, sg) : UG('tots')) + '</button>'; }).join('') + '</div>';
+    html += llista.length ? '<div class="comp-wrap"><table class="comp"><thead><tr><th>' + UG('model') + '</th>' + c.camps.map(function (k) { return '<th>' + esc(nomCamp(c, k)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      llista.map(function (p) {
+        return '<tr data-act="guia-prod" data-id="' + p.id + '"' + (p.activa ? '' : ' class="inactiu"') + '><th><b>' + esc(p.marca) + '</b><br>' + esc(p.model) + '</th>' +
+          c.camps.map(function (k) { return '<td>' + esc(valDada(p, k.k)) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div><p class="hint" style="margin:0">' + UG('toca') + '</p>'
+      : '<div class="buit">' + UG('senseModels') + '</div>';
+  }
+  return html;
+}
+function filaProd(p) {
+  return '<button class="card link" data-act="guia-prod" data-id="' + p.id + '" style="' + (p.activa ? '' : 'opacity:.6') + '"><div class="row between"><b>' + esc(p.marca) + ' ' + esc(p.model) + '</b>' +
+    (p.segment ? '<span class="tag neutre">' + esc(tx(p, 'segment')) + '</span>' : '') + '</div>' + (tx(p, 'per_a_qui') ? '<span class="hint">' + esc(tx(p, 'per_a_qui')) + '</span>' : '') + '</button>';
+}
+function modalProducte(id) {
+  var p = S.guia.productes.filter(function (x) { return String(x.id) === String(id); })[0]; if (!p) return;
+  var c = S.guia.categories.filter(function (x) { return x.categoria === p.categoria; })[0] || { camps: [] };
+  var dades = c.camps.filter(function (k) { var v = valDada(p, k.k); return v && v !== '–'; });
+  var qui = tx(p, 'per_a_qui'), args = tx(p, 'arguments') || [], objs = tx(p, 'objeccions') || [], vc = tx(p, 'venda_creuada'), nota = tx(p, 'nota');
+  obreModal(capModal(p.marca + ' ' + p.model) +
+    '<div class="sheet-cos">' +
+      '<div class="row" style="flex-wrap:wrap"><span class="tag neutre">' + esc(tx(c, 'titol') || p.categoria) + '</span>' + (p.segment ? '<span class="tag neutre">' + esc(tx(p, 'segment')) + '</span>' : '') + (p.activa ? '' : '<span class="tag ko">' + UG('inactiu') + '</span>') +
+        '<span class="seg idioma" style="margin-left:auto" role="group" aria-label="Idioma">' + [['ca', 'CA'], ['es', 'ES']].map(function (l) {
+          return '<button data-act="guia-lang" data-l="' + l[0] + '" data-prod="' + p.id + '" aria-pressed="' + (GL() === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</span></div>' +
+      (dades.length ? '<div class="card dades">' + dades.map(function (k) { return '<div><span class="hint">' + esc(nomCamp(c, k)) + '</span><b>' + esc(valDada(p, k.k)) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<div class="fitxa">' +
+        (qui ? '<div><b>' + UG('perQui') + ':</b> ' + esc(qui) + '</div>' : '') +
+        (args.length ? '<div><b>' + UG('args') + ':</b><ul>' + args.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>' : '') +
+        (vc ? '<div><b>' + UG('vc') + ':</b> ' + esc(vc) + '</div>' : '') + '</div>' +
+      (objs.length ? '<h3 class="sec-title">' + UG('diu') + '</h3>' + objs.map(function (o) {
+        return '<div class="card" style="gap:4px"><b>«' + esc(o.objeccio) + '»</b><span>' + esc(o.resposta) + '</span></div>'; }).join('') : '') +
+      (nota ? '<div class="msg-box warn">' + UG('revisar') + ': ' + esc(nota) + '</div>' : '') +
+      (esAdmin() ? '<button class="btn small' + (p.activa ? '' : ' prim') + '" data-act="guia-activa" data-id="' + p.id + '" data-v="' + (p.activa ? 0 : 1) + '">' + (p.activa ? UG('amagar') : UG('mostrar')) + '</button>' : '') +
+    '</div>');
 }
 
 /* =====================================================================
@@ -1762,6 +1955,26 @@ document.addEventListener('click', async function (e) {
       case 'form-seguent': await seguentPregunta(); break;
       case 'form-tanca': tancaFormacio(); break;
       case 'form-filtre': S.filtreForm = el.getAttribute('data-f'); pintaVista(); break;
+      case 'form-sub': S.formSub = el.getAttribute('data-s'); pintaVista(); break;
+      case 'guia-cat': S.guiaCat = el.getAttribute('data-c'); S.guiaSeg = ''; S.guiaCerca = ''; pintaVista(); break;
+      case 'guia-seg': S.guiaSeg = el.getAttribute('data-s'); pintaVista(); break;
+      case 'guia-prod': modalProducte(el.getAttribute('data-id')); break;
+      case 'guia-lang': {
+        S.guiaLang = el.getAttribute('data-l'); guarda('te_guia_lang', S.guiaLang);
+        var prodObert = el.getAttribute('data-prod');
+        if (prodObert) { tancaModal(); pintaVista(); modalProducte(prodObert); } else pintaVista();
+        break;
+      }
+      case 'sug-resol': {
+        var rid = el.getAttribute('data-id'), inpR = document.getElementById('sug-r-' + rid);
+        q(await sb.rpc('formacio_resol_suggeriment', { p_id: parseInt(rid, 10), p_estat: el.getAttribute('data-e'), p_resposta: inpR ? inpR.value : null }));
+        toast('Suggeriment actualitzat'); pintaVista(); break;
+      }
+      case 'guia-activa': {
+        var onp = el.getAttribute('data-v') === '1';
+        q(await sb.from('form_productes').update({ activa: onp }).eq('id', el.getAttribute('data-id')));
+        await carregaGuia(true); tancaModal(true); toast(onp ? 'Model visible' : 'Model amagat'); break;
+      }
       case 'form-activa': {
         var on = el.getAttribute('data-v') === '1', canvi = { activa: on };
         if (on) canvi.revisar = false;
@@ -1795,6 +2008,7 @@ document.addEventListener('submit', async function (e) {
     else if (tipus === 'plantilla') await desaPlantilla(f);
     else if (tipus === 'canvia-pin') await canviaPin(f);
     else if (tipus === 'form-importa') await importaFormacio(f);
+    else if (tipus === 'suggeriment') await enviaSuggeriment(f);
   } catch (err) { toast(errMsg(err), true); }
 });
 
@@ -1806,6 +2020,8 @@ function enCanvi(e) {
   else if (c === 'cel-hores') validaCel();
   else if (c === 'doc-titol') titolDoc();
   else if (c === 'gloss-cerca') filtraGlossari(el.value);
+  else if (c === 'guia-cerca') { S.guiaCerca = el.value; var gc = document.getElementById('guia-cos'); if (gc && S.guia) gc.innerHTML = htmlGuiaCos(catGuia());
+    document.querySelectorAll('[data-act="guia-cat"]').forEach(function (b) { b.setAttribute('aria-pressed', String(!S.guiaCerca && b.getAttribute('data-c') === S.guiaCat)); }); }
   else if (c === 'filtre-treb' && e.type === 'change') { S.filtreTreb = el.value; pintaVista(); }
   else if (c === 'mostra-sup' && e.type === 'change') { guarda('te_mostra_sup', el.checked ? '1' : '0'); pintaVista(); }
 }
