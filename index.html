@@ -2020,7 +2020,7 @@ function enCanvi(e) {
   else if (c === 'cel-hores') validaCel();
   else if (c === 'doc-titol') titolDoc();
   else if (c === 'gloss-cerca') filtraGlossari(el.value);
-  else if (c === 'guia-cerca') { S.guiaCerca = el.value; var gc = document.getElementById('guia-cos'); if (gc && S.guia) gc.innerHTML = htmlGuiaCos(catGuia());
+  else if (c === 'guia-cerca') { if (S.guiaCerca === el.value) return; S.guiaCerca = el.value; var gc = document.getElementById('guia-cos'); if (gc && S.guia) gc.innerHTML = htmlGuiaCos(catGuia());
     document.querySelectorAll('[data-act="guia-cat"]').forEach(function (b) { b.setAttribute('aria-pressed', String(!S.guiaCerca && b.getAttribute('data-c') === S.guiaCat)); }); }
   else if (c === 'filtre-treb' && e.type === 'change') { S.filtreTreb = el.value; pintaVista(); }
   else if (c === 'mostra-sup' && e.type === 'change') { guarda('te_mostra_sup', el.checked ? '1' : '0'); pintaVista(); }
