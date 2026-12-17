@@ -100,7 +100,7 @@ main.view.ample{max-width:1000px}
 .cerca-ico{width:52px;height:52px;border-radius:14px;background:var(--verd);color:#fff;display:grid;place-items:center;flex:0 0 auto}
 .pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
 .card.pres{flex-direction:row;align-items:center;gap:14px;text-decoration:none;color:inherit}
-.card.pres img{width:84px;height:84px;object-fit:contain;flex:0 0 auto;background:#fff;border-radius:12px}
+.card.pres img{width:84px;height:84px;object-fit:contain;flex:0 0 auto;background:#fff;border-radius:12px;border:1px solid #e3e6e8}
 .card.pres div{display:flex;flex-direction:column;gap:2px}.card.pres b{font-size:18px}
 .buit{padding:28px 16px;text-align:center;color:var(--gris);background:#fff;border:1px dashed var(--linia2);border-radius:16px}
 
@@ -1879,18 +1879,18 @@ function lPerfil(l, k) { var a = (GL() === 'es' && l.dades.es && l.dades.es.perf
 function lCat(l) { return (GL() === 'es' && l.dades.es && l.dades.es.categoria) || l.categoria; }
 /* Presentacions de marca: pàgines estàtiques a formacio/<marca>/ dins el mateix repositori */
 var PRESENTACIONS = [
-  { clau: 'atomic', marca: 'Atomic', dir: 'formacio/atomic/', img: 'formacio/atomic/img/q98.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
-  { clau: 'head', marca: 'Head', dir: 'formacio/head/', img: 'formacio/head/img/ssrally.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
-  { clau: 'salomon', marca: 'Salomon', dir: 'formacio/salomon/', img: 'formacio/salomon/img/sm10.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
-  { clau: 'fischer', marca: 'Fischer', dir: 'formacio/fischer/', img: 'formacio/fischer/img/curvnoize.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
-  { clau: 'nordica', marca: 'Nordica', dir: 'formacio/nordica/', img: 'formacio/nordica/img/sf85.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
-  { clau: 'rossignol', marca: 'Rossignol', dir: 'formacio/rossignol/', img: 'formacio/rossignol/img/hero.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
-  { clau: 'lange', marca: 'Lange', dir: 'formacio/lange/', img: 'formacio/lange/img/sh120.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
-  { clau: 'tecnica', marca: 'Tecnica', dir: 'formacio/tecnica/', img: 'formacio/tecnica/img/m1.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
-  { clau: 'dalbello', marca: 'Dalbello', dir: 'formacio/dalbello/', img: 'formacio/dalbello/img/pant.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
-  { clau: 'nitro', marca: 'Nitro · Ride · K2', dir: 'formacio/nitro/', img: 'formacio/nitro/img/tpk.webp', ca: 'Snowboard 2026/27', es: 'Snowboard 2026/27', nou: '2026-12-17' },
-  { clau: 'otras', marca_ca: 'Altres marques', marca_es: 'Otras marcas', marca: 'Altres marques', dir: 'formacio/otras/', img: 'formacio/otras/img/fbsrc.webp', ca: 'Blizzard, Dynastar, Völkl, Van Deer, K2, Roxa, Tyrolia…', es: 'Blizzard, Dynastar, Völkl, Van Deer, K2, Roxa, Tyrolia…', nou: '2026-12-17' },
-  { clau: 'travesia', marca_ca: 'Travessa', marca_es: 'Travesía', marca: 'Travessa', dir: 'formacio/travesia/', img: 'formacio/travesia/img/rt11.webp', ca: 'ATK, Dynafit, Fritschi, Ski Trab, Backland…', es: 'ATK, Dynafit, Fritschi, Ski Trab, Backland…', nou: '2026-12-17' }
+  { clau: 'atomic', marca: 'Atomic', dir: 'formacio/atomic/', img: 'formacio/logos/atomic.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
+  { clau: 'head', marca: 'Head', dir: 'formacio/head/', img: 'formacio/logos/head.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
+  { clau: 'salomon', marca: 'Salomon', dir: 'formacio/salomon/', img: 'formacio/logos/salomon.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
+  { clau: 'fischer', marca: 'Fischer', dir: 'formacio/fischer/', img: 'formacio/logos/fischer.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
+  { clau: 'nordica', marca: 'Nordica', dir: 'formacio/nordica/', img: 'formacio/logos/nordica.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
+  { clau: 'rossignol', marca: 'Rossignol', dir: 'formacio/rossignol/', img: 'formacio/logos/rossignol.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
+  { clau: 'lange', marca: 'Lange', dir: 'formacio/lange/', img: 'formacio/logos/lange.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
+  { clau: 'tecnica', marca: 'Tecnica', dir: 'formacio/tecnica/', img: 'formacio/logos/tecnica.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
+  { clau: 'dalbello', marca: 'Dalbello', dir: 'formacio/dalbello/', img: 'formacio/logos/dalbello.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
+  { clau: 'nitro', marca: 'Nitro · Ride · K2', dir: 'formacio/nitro/', img: 'formacio/logos/nitro.webp', ca: 'Snowboard 2026/27', es: 'Snowboard 2026/27', nou: '2026-12-17' },
+  { clau: 'otras', marca_ca: 'Altres marques', marca_es: 'Otras marcas', marca: 'Altres marques', dir: 'formacio/otras/', img: 'formacio/logos/otras.webp', ca: 'Blizzard, Dynastar, Völkl, Van Deer, K2, Roxa, Tyrolia…', es: 'Blizzard, Dynastar, Völkl, Van Deer, K2, Roxa, Tyrolia…', nou: '2026-12-17' },
+  { clau: 'travesia', marca_ca: 'Travessa', marca_es: 'Travesía', marca: 'Travessa', dir: 'formacio/travesia/', img: 'formacio/logos/travesia.webp', ca: 'ATK, Dynafit, Fritschi, Ski Trab, Backland…', es: 'ATK, Dynafit, Fritschi, Ski Trab, Backland…', nou: '2026-12-17' }
 ];
 /* "NEW" fins que la persona l'obre, com a molt 45 dies des de la data "nou" */
 function presNova(p) {

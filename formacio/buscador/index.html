@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buscador · Tècnic Esports</title>
+<meta name="claude:search" content="Buscador de producto de esquí y snowboard para el equipo de una tienda. Se filtra por longitud de esquí disponible, tipo, nivel, ancho de patín, talla y horma de bota, flex y tipo de fijación, y se pueden comparar hasta tres productos. En castellano y catalán, con los colores azul y naranja de la tienda.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F0F7FC;--ink:#1C2021;--tx:#33383B;--bl:#1379BE;--bl2:#2272AB;--or:#F35B25;--rd:#B83F12;--ln:#C9D6E2;--soft:#E3EEF7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,Arial,sans-serif}
+.ca{display:none}html[data-lang=ca] .ca{display:inline}html[data-lang=ca] .es{display:none}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bl);color:#fff}
+.top h1{font:600 19px/1 Oswald,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0;flex:1}
+.back{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:999px;padding:5px 11px;font-weight:600;font-size:14px}.back[hidden]{display:none}
+.lang{display:flex;border:2px solid #fff;border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;min-width:44px;height:34px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.lang button[aria-pressed=true]{background:#fff;color:var(--bl)}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 110px}
+.q{width:100%;height:48px;border:2px solid var(--ln);border-radius:14px;padding:0 14px;font-size:16px;background:#fff;color:var(--ink)}
+.q:focus,select:focus,input:focus{outline:3px solid var(--or);outline-offset:1px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0}
+.tabs button{border:0;background:transparent;border-radius:10px;min-height:42px;font-weight:700;font-size:14px;color:var(--tx);cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--bl);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.f{display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid var(--ln);border-radius:16px;padding:12px}
+.fr{display:flex;flex-direction:column;gap:6px}
+.fl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rd)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--ln);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--bl);border-color:var(--bl);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{width:96px;height:40px;border:2px solid var(--ln);border-radius:10px;padding:0 10px;font-size:16px}
+.small{font-size:13px;color:var(--tx)}
+.link{background:none;border:0;color:var(--bl);font-weight:700;cursor:pointer;padding:6px 0;text-decoration:underline}
+.helper{background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.helper[hidden]{display:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 8px}
+.bar b{font-size:15px}
+select{height:40px;border:2px solid var(--ln);border-radius:10px;background:#fff;padding:0 8px;font-size:14px}
+.res{display:flex;flex-direction:column;gap:10px}
+.card{display:grid;grid-template-columns:92px 1fr;gap:12px;background:#fff;border:2px solid var(--ln);border-radius:16px;padding:10px}
+.card.sel{border-color:var(--or)}
+.card img{width:92px;height:92px;object-fit:contain;background:#fff;border-radius:10px}
+.mk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rd)}
+.card h3{font:600 18px/1.15 Oswald,Arial,sans-serif;margin:2px 0 4px;color:var(--ink)}
+.spec{font-size:13px;font-weight:600;color:var(--bl2)}
+.sz{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.sz span{font-size:12px;border:1px solid var(--ln);border-radius:6px;padding:1px 6px;color:var(--tx)}
+.sz span.hit{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+.pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pr b{font-size:17px}.pr s{color:#6B7378;font-size:13px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{border:2px solid var(--bl);background:#fff;color:var(--bl);border-radius:10px;padding:6px 10px;min-height:38px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.on{background:var(--or);border-color:var(--or);color:#fff}
+.empty{background:#fff;border:2px dashed var(--ln);border-radius:16px;padding:24px;text-align:center;color:var(--tx)}
+.cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.cmpbar[hidden]{display:none}
+.cmpbar button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.cmpbar .go{background:var(--or);color:#fff}.cmpbar .x{background:#444;color:#fff}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:900px;max-height:90dvh;overflow:auto;padding:14px}
+.sheet h2{font:600 22px Oswald,Arial,sans-serif;margin:0}
+.ctab{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+.ctab th,.ctab td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+.ctab th{color:var(--rd);font-size:12px;text-transform:uppercase;letter-spacing:.05em;width:90px}
+.ctab img{width:80px;height:80px;object-fit:contain}
+.ctab td b{font-family:Oswald,Arial,sans-serif;font-weight:600;font-size:16px}
+.upd{font-size:12px;color:#5E666B;text-align:center;margin-top:18px}
+.more{margin-top:10px}
+.fd summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid var(--ln);border-radius:14px;padding:10px 14px;font-weight:700;min-height:46px}
+.fd summary::-webkit-details-marker{display:none}.fd summary::after{content:"▾";color:var(--bl)}.fd[open] summary::after{content:"▴"}
+.fd[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}.fd .f{border-top-left-radius:0;border-top-right-radius:0}
+.fd summary .n{background:var(--or);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:6px}
+</style>
+<header class="top"><a class="back" id="back" href="../../" hidden>‹ App</a><h1><span class="es">Buscador</span><span class="ca">Cercador</span></h1>
+<div class="lang" role="group" aria-label="Idioma"><button id="bes" aria-pressed="true">ES</button><button id="bca" aria-pressed="false">CA</button></div></header>
+<main class="wrap">
+<label for="q" class="fl" style="display:block;margin-bottom:6px"><span class="es">Modelo, marca o palabra</span><span class="ca">Model, marca o paraula</span></label>
+<input id="q" class="q" type="search" autocomplete="off" placeholder="Redster, Supershape, BOA…">
+<div class="tabs" role="group" id="tabs" aria-label="Categoría"></div>
+<details class="fd" id="fd"><summary id="fsum"></summary><section class="f" id="filtros"></section></details>
+<div class="bar"><b id="cnt" aria-live="polite"></b>
+<div class="row"><button class="link" id="limpiar"><span class="es">Borrar filtros</span><span class="ca">Esborra filtres</span></button>
+<select id="orden" aria-label="Orden"></select></div></div>
+<div class="res" id="res"><div class="empty"><span class="es">Cargando catálogo…</span><span class="ca">Carregant catàleg…</span></div></div>
+<button class="btn more" id="more" hidden></button>
+<p class="upd" id="upd"></p>
+</main>
+<div class="cmpbar" id="cmpbar" hidden><span id="cmpn"></span><button class="go" id="cmpgo"></button><button class="x" id="cmpx" aria-label="Quitar">✕</button></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="row" style="justify-content:space-between"><h2 id="mt"></h2><button class="btn" id="mclose"></button></div><div id="mbody" style="overflow-x:auto"></div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TX={
+ es:{esqui:'Esquís',bota:'Botas',fijacion:'Fijaciones',snow:'Snowboard',genero:'Género',todos:'Todos',home:'Hombre',dona:'Mujer',junior:'Junior',unisex:'Unisex',
+  tipo:'Tipo',pista:'Pista',allmountain:'All-mountain',freeride:'Freeride / park',competicion:'Competición',travesia:'Travesía',
+  nivel:'Nivel',inicio:'Inicio',intermedio:'Intermedio',avanzado:'Avanzado',largo:'Longitud disponible',cm:'cm',calc:'Calcular por altura',altura:'Altura del cliente (cm)',
+  aplicar:'Aplicar',orient:'Orientativo: más corto = más fácil; más largo = más estabilidad.',patin:'Ancho de patín',fij:'Fijación',con:'Con fijación',sin:'Sin fijación',
+  talla:'Talla de bota',mp:'Mondopoint',eu:'Nº europeo',horma:'Horma',estrecha:'Estrecha ≤98',media:'Media 99–101',ancha:'Ancha ≥102',flex:'Flex',suave:'Suave ≤85',medio:'Medio 90–105',duro:'Duro ≥110',
+  extras:'Extras',boa:'BOA',caminar:'Modo caminar',tech:'Travesía (tech)',tfix:'Tipo de fijación',alpina:'Alpina',montana:'Montaña (tech)',hibrida:'Híbrida',
+  prod:'Producto',tabla:'Tablas',sbota:'Botas',sfij:'Fijaciones',res:n=>n+(n==1?' producto':' productos'),
+  relev:'Relevancia',pasc:'Precio ↑',pdesc:'Precio ↓',nombre:'Nombre',comparar:'Comparar',comparando:'Comparando',web:'Ver en la web',pres:'Presentación',
+  vercmp:'Ver comparación',cmpn:n=>n+' para comparar',cerrar:'Cerrar',cmpt:'Comparación',max:'Máximo 3 productos',vacio:'No hay productos con estos filtros. Prueba a quitar alguno.',
+  mas:n=>'Ver '+n+' más',upd:d=>'Datos de tecnicesports.com · actualizado '+d,
+  f_patin:'Patín',f_radio:'Radio',f_flex:'Flex',f_horma:'Horma',f_tallas:'Tallas en web',f_precio:'Precio',f_tipo:'Tipo',f_nivel:'Nivel',f_genero:'Género',f_din:'DIN máx.',
+  eqv:v=>'≈ nº '+v,nott:'Sin tallas en la web',sinf:'—'},
+ ca:{esqui:'Esquís',bota:'Botes',fijacion:'Fixacions',snow:'Snowboard',genero:'Gènere',todos:'Tots',home:'Home',dona:'Dona',junior:'Júnior',unisex:'Unisex',
+  tipo:'Tipus',pista:'Pista',allmountain:'All-mountain',freeride:'Freeride / park',competicion:'Competició',travesia:'Travessa',
+  nivel:'Nivell',inicio:'Inici',intermedio:'Intermedi',avanzado:'Avançat',largo:'Llargada disponible',cm:'cm',calc:'Calcula per alçada',altura:'Alçada del client (cm)',
+  aplicar:'Aplica',orient:'Orientatiu: més curt = més fàcil; més llarg = més estabilitat.',patin:'Amplada de patí',fij:'Fixació',con:'Amb fixació',sin:'Sense fixació',
+  talla:'Talla de bota',mp:'Mondopoint',eu:'Núm. europeu',horma:'Horma',estrecha:'Estreta ≤98',media:'Mitjana 99–101',ancha:'Ampla ≥102',flex:'Flex',suave:'Suau ≤85',medio:'Mitjà 90–105',duro:'Dur ≥110',
+  extras:'Extres',boa:'BOA',caminar:'Mode caminar',tech:'Travessa (tech)',tfix:'Tipus de fixació',alpina:'Alpina',montana:'Muntanya (tech)',hibrida:'Híbrida',
+  prod:'Producte',tabla:'Taules',sbota:'Botes',sfij:'Fixacions',res:n=>n+(n==1?' producte':' productes'),
+  relev:'Rellevància',pasc:'Preu ↑',pdesc:'Preu ↓',nombre:'Nom',comparar:'Compara',comparando:'Comparant',web:'Veure al web',pres:'Presentació',
+  vercmp:'Veure comparació',cmpn:n=>n+' per comparar',cerrar:'Tanca',cmpt:'Comparació',max:'Màxim 3 productes',vacio:'No hi ha productes amb aquests filtres. Prova de treure’n algun.',
+  mas:n=>'Veure’n '+n+' més',upd:d=>'Dades de tecnicesports.com · actualitzat '+d,
+  f_patin:'Patí',f_radio:'Radi',f_flex:'Flex',f_horma:'Horma',f_tallas:'Talles al web',f_precio:'Preu',f_tipo:'Tipus',f_nivel:'Nivell',f_genero:'Gènere',f_din:'DIN màx.',
+  eqv:v=>'≈ núm. '+v,nott:'Sense talles al web',sinf:'—'}};
+let L='es';const t=k=>TX[L][k]??k;
+const S={tab:'esqui',q:'',gen:'',tipo:new Set(),nivel:new Set(),lmin:null,lmax:null,patin:'',fij:'',talla:null,unit:'mp',horma:'',flex:'',ext:new Set(),tfix:'',snow:'',orden:'relev',cmp:[],lim:30};
+let D=[];
+const fmtP=v=>v==null?'':v.toLocaleString(L==='ca'?'ca-ES':'es-ES',{style:'currency',currency:'EUR'});
+const mp2eu=v=>Math.round((1.5*v+2)*2)/2;
+// ---------- filtros ----------
+function chips(name,opts,cur,multi){return '<div class="chips" role="group">'+opts.map(o=>{const on=multi?cur.has(o):cur===o;return '<button class="chip" data-f="'+name+'" data-v="'+o+'" aria-pressed="'+on+'">'+esc(t(o))+'</button>'}).join('')+'</div>'}
+function fr(lbl,inner){return '<div class="fr"><span class="fl">'+esc(t(lbl))+'</span>'+inner+'</div>'}
+function pintaFiltros(){
+ $('tabs').innerHTML=['esqui','bota','fijacion','snow'].map(k=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+esc(t(k))+'</button>').join('');
+ let h='';
+ if(S.tab!=='fijacion')h+=fr('genero',chips('gen',['','home','dona','junior'].map(x=>x||'todos'),S.gen||'todos'));
+ if(S.tab==='esqui'){
+  h+=fr('tipo',chips('tipo',['pista','allmountain','freeride','competicion','travesia'],S.tipo,true));
+  h+=fr('nivel',chips('nivel',['inicio','intermedio','avanzado'],S.nivel,true));
+  h+=fr('largo','<div class="row"><input class="num" id="lmin" type="number" inputmode="numeric" min="60" max="210" placeholder="min" value="'+(S.lmin??'')+'" aria-label="min cm"><span>–</span><input class="num" id="lmax" type="number" inputmode="numeric" min="60" max="210" placeholder="max" value="'+(S.lmax??'')+'" aria-label="max cm"><span class="small">'+t('cm')+'</span><button class="link" id="calc">'+esc(t('calc'))+'</button></div>'+
+   '<div class="helper" id="helper" hidden><label class="small" for="alt">'+esc(t('altura'))+'</label><div class="row"><input class="num" id="alt" type="number" inputmode="numeric" min="100" max="210">'+chips('hniv',['inicio','intermedio','avanzado'],S.hniv||'intermedio')+'</div><div class="row"><button class="btn" id="aplicar">'+esc(t('aplicar'))+'</button><span class="small">'+esc(t('orient'))+'</span></div></div>');
+  h+=fr('patin',chips('patin',['<75','75–85','85–95','>95'],S.patin));
+  h+=fr('fij',chips('fij',['con','sin'],S.fij));
+ }
+ if(S.tab==='bota'){
+  h+=fr('talla','<div class="row"><input class="num" id="talla" type="number" inputmode="decimal" step="0.5" value="'+(S.talla??'')+'" aria-label="talla">'+chips('unit',['mp','eu'],S.unit)+'<span class="small" id="eqv"></span></div>');
+  h+=fr('horma',chips('horma',['estrecha','media','ancha'],S.horma));
+  h+=fr('flex',chips('flex',['suave','medio','duro'],S.flex));
+  h+=fr('extras',chips('ext',['boa','caminar','tech'],S.ext,true));
+ }
+ if(S.tab==='fijacion')h+=fr('tfix',chips('tfix',['alpina','montana','hibrida','junior'],S.tfix));
+ if(S.tab==='snow')h+=fr('prod',chips('snow',['tabla','sbota','sfij'],S.snow));
+ $('filtros').innerHTML=h;
+ const na=(S.gen?1:0)+S.tipo.size+S.nivel.size+((S.lmin||S.lmax)?1:0)+(S.patin?1:0)+(S.fij?1:0)+(S.talla?1:0)+(S.horma?1:0)+(S.flex?1:0)+S.ext.size+(S.tfix?1:0)+(S.snow?1:0);
+ $('fsum').innerHTML='<span>'+esc(L==='ca'?'Filtres':'Filtros')+(na?'<span class="n">'+na+'</span>':'')+'</span>';
+ $('orden').innerHTML=['relev','pasc','pdesc','nombre'].map(k=>'<option value="'+k+'"'+(S.orden===k?' selected':'')+'>'+esc(t(k))+'</option>').join('');
+ eqv();
+}
+function eqv(){const e=$('eqv');if(!e)return;e.textContent=S.talla?(S.unit==='mp'?t('eqv')(mp2eu(S.talla)):'≈ MP '+((S.talla-2)/1.5).toFixed(1)):''}
+// ---------- búsqueda ----------
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function tallaMP(){if(!S.talla)return null;return S.unit==='mp'?S.talla:(S.talla-2)/1.5}
+function pasa(p){
+ const g={esqui:'esqui',bota:'bota',fijacion:'fijacion',snow:'snow'}[S.tab];if(p.grup!==g)return false;
+ if(S.q){const w=norm(S.q).split(/\s+/).filter(Boolean),hay=norm(p.marca+' '+p.nom+' '+(p.resum||''));if(!w.every(x=>hay.includes(x)))return false}
+ if(S.gen){if(S.gen==='junior'?p.genere!=='junior':!(p.genere===S.gen||p.genere==='unisex'))return false}
+ if(g==='esqui'){
+  if(S.tipo.size&&!(p.tipus||[]).some(x=>S.tipo.has(x)))return false;
+  if(S.nivel.size&&(p.nivel||[]).length&&!p.nivel.some(x=>S.nivel.has(x)))return false;
+  if(S.lmin||S.lmax){const a=S.lmin||0,b=S.lmax||999;if(!(p.talles_n||[]).some(v=>v>=a&&v<=b))return false}
+  if(S.patin){const v=p.patin;if(!v)return false;if(S.patin==='<75'&&!(v<75))return false;if(S.patin==='75–85'&&!(v>=75&&v<=85))return false;if(S.patin==='85–95'&&!(v>85&&v<=95))return false;if(S.patin==='>95'&&!(v>95))return false}
+  if(S.fij==='con'&&!p.con_fijacion)return false;if(S.fij==='sin'&&p.con_fijacion)return false;
+ }
+ if(g==='bota'){
+  const m=tallaMP();if(m&&!(p.talles_n||[]).some(v=>Math.abs(v-m)<=0.5))return false;
+  if(S.horma){const h=p.horma;if(!h)return false;if(S.horma==='estrecha'&&!(h<=98))return false;if(S.horma==='media'&&!(h>98&&h<102))return false;if(S.horma==='ancha'&&!(h>=102))return false}
+  if(S.flex){const f=p.flex;if(!f)return false;if(S.flex==='suave'&&!(f<=85))return false;if(S.flex==='medio'&&!(f>=90&&f<=105))return false;if(S.flex==='duro'&&!(f>=110))return false}
+  if(S.ext.has('boa')&&!p.boa)return false;if(S.ext.has('caminar')&&!p.caminar)return false;if(S.ext.has('tech')&&!p.travesia)return false;
+ }
+ if(g==='fijacion'&&S.tfix&&p.tipus_fix!==S.tfix)return false;
+ if(g==='snow'&&S.snow){const m={tabla:'tabla',sbota:'bota',sfij:'fijacion'}[S.snow];if(p.snow!==m)return false}
+ return true;
+}
+function hitsTalla(p,v){
+ if(p.grup==='esqui'&&(S.lmin||S.lmax)){const a=S.lmin||0,b=S.lmax||999;return v>=a&&v<=b}
+ if(p.grup==='bota'){const m=tallaMP();return m&&Math.abs(v-m)<=0.5}
+ return false;
+}
+function spec(p){
+ const a=[];
+ const dec=v=>String(v).replace('.',',');
+ if(p.grup==='esqui'){if(p.patin)a.push(dec(p.patin)+' mm');if(p.radio)a.push('R '+String(p.radio).replace('.',',')+' m');a.push(t(p.con_fijacion?'con':'sin'))}
+ if(p.grup==='bota'){if(p.flex)a.push('Flex '+p.flex);if(p.horma)a.push(dec(p.horma)+' mm');if(p.boa)a.push('BOA');if(p.caminar)a.push(t('caminar'))}
+ if(p.grup==='fijacion'){a.push(t(p.tipus_fix));if(p.din)a.push('DIN '+p.din)}
+ if(p.grup==='snow')a.push(t({tabla:'tabla',bota:'sbota',fijacion:'sfij'}[p.snow]));
+ if(p.genere&&p.genere!=='unisex')a.push(t(p.genere));
+ return a.join(' · ');
+}
+function talles(p){
+ if(!p.talles||!p.talles.length)return '<div class="sz"><span>'+esc(t('nott'))+'</span></div>';
+ let L2=p.talles.map(s=>{const n=p.talles_n?(p.grup==='bota'?(Number(s)>=100?Number(s)/10:Number(s)):Number(s)):null;return {s,n}});
+ L2.sort((a,b)=>(a.n??0)-(b.n??0));
+ return '<div class="sz">'+L2.map(x=>'<span class="'+(x.n!=null&&hitsTalla(p,x.n)?'hit':'')+'">'+esc(p.grup==='bota'&&x.n?String(x.n).replace('.',','):x.s)+'</span>').join('')+'</div>';
+}
+const presUrl=p=>p.pres?'../'+p.pres+'/?lang='+L+(APP?'&app=1':''):'';
+function cardHTML(p,i){
+ const on=S.cmp.includes(p.url);
+ return '<article class="card'+(on?' sel':'')+'"><img src="'+esc(p.img)+'" alt="" loading="lazy" width="92" height="92" onerror="this.style.visibility=\'hidden\'"><div><div class="mk">'+esc(p.marca)+'</div><h3>'+esc(p.nom)+'</h3><div class="spec">'+esc(spec(p))+'</div>'+talles(p)+
+  '<div class="pr"><b>'+esc(fmtP(p.preu))+'</b>'+(p.preu_old&&p.preu_old>p.preu?'<s>'+esc(fmtP(p.preu_old))+'</s>':'')+'</div>'+
+  '<div class="acts"><button class="btn'+(on?' on':'')+'" data-cmp="'+i+'">'+esc(t(on?'comparando':'comparar'))+'</button><a class="btn" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(t('web'))+' ›</a>'+(p.pres?'<a class="btn" href="'+esc(presUrl(p))+'">'+esc(t('pres'))+' ›</a>':'')+'</div></div></article>';
+}
+let LIST=[];
+function busca(){
+ LIST=D.filter(pasa);
+ const rel=p=>((p.talles_n||[]).some(v=>hitsTalla(p,v))?0:1);
+ if(S.orden==='pasc')LIST.sort((a,b)=>a.preu-b.preu);else if(S.orden==='pdesc')LIST.sort((a,b)=>b.preu-a.preu);
+ else if(S.orden==='nombre')LIST.sort((a,b)=>(a.marca+a.nom).localeCompare(b.marca+b.nom));
+ else LIST.sort((a,b)=>rel(a)-rel(b)||(a.marca+a.nom).localeCompare(b.marca+b.nom));
+ $('cnt').textContent=t('res')(LIST.length);
+ const vis=LIST.slice(0,S.lim);
+ $('res').innerHTML=LIST.length?vis.map(p=>cardHTML(p,D.indexOf(p))).join(''):'<div class="empty">'+esc(t('vacio'))+'</div>';
+ const rest=LIST.length-vis.length;$('more').hidden=rest<=0;if(rest>0)$('more').textContent=t('mas')(Math.min(rest,30));
+ pintaCmp();
+}
+function pintaCmp(){
+ const n=S.cmp.length;$('cmpbar').hidden=!n;$('cmpn').textContent=t('cmpn')(n);$('cmpgo').textContent=t('vercmp');
+}
+function abreCmp(){
+ const P=S.cmp.map(u=>D.find(p=>p.url===u)).filter(Boolean);
+ const R=[['',p=>'<img src="'+esc(p.img)+'" alt=""><br><b>'+esc(p.marca+' '+p.nom)+'</b>'],[t('f_precio'),p=>esc(fmtP(p.preu))],[t('f_tipo'),p=>esc((p.tipus||[]).map(t).join(', ')||(p.tipus_fix?t(p.tipus_fix):'')||t('sinf'))],
+  [t('f_nivel'),p=>esc((p.nivel||[]).map(t).join(', ')||t('sinf'))],[t('f_genero'),p=>esc(t(p.genere))],[t('f_patin'),p=>p.patin?String(p.patin).replace('.',',')+' mm':t('sinf')],[t('f_radio'),p=>p.radio?String(p.radio).replace('.',',')+' m':t('sinf')],
+  [t('f_flex'),p=>p.flex?esc(p.flex):t('sinf')],[t('f_horma'),p=>p.horma?p.horma+' mm':t('sinf')],[t('f_din'),p=>p.din?esc(p.din):t('sinf')],[t('f_tallas'),p=>esc((p.talles||[]).join(', ')||t('sinf'))]]
+  .filter(([k,f],i)=>i<1||P.some(p=>f(p)!==t('sinf')));
+ $('mt').textContent=t('cmpt');$('mclose').textContent=t('cerrar');
+ $('mbody').innerHTML='<table class="ctab"><tbody>'+R.map(([k,f])=>'<tr><th>'+esc(k)+'</th>'+P.map(p=>'<td>'+f(p)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ $('modal').hidden=false;$('mclose').focus();
+}
+// ---------- eventos ----------
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){S.tab=b.dataset.tab;S.lim=30;pintaFiltros();busca();return}
+ if(b.dataset.f){const f=b.dataset.f,v=b.dataset.v;
+  if(f==='tipo'||f==='nivel'||f==='ext'){const s=S[f];s.has(v)?s.delete(v):s.add(v)}
+  else if(f==='gen')S.gen=v==='todos'?'':v;
+  else if(f==='unit'){if(S.talla&&v!==S.unit)S.talla=v==='eu'?mp2eu(S.talla):Math.round((S.talla-2)/1.5*2)/2;S.unit=v}
+  else if(f==='hniv'){S.hniv=v}
+  else S[f]=S[f]===v?'':v;
+  S.lim=30;pintaFiltros();if(f==='hniv')$('helper').hidden=false;busca();return}
+ if(b.id==='calc'){$('helper').hidden=!$('helper').hidden;if(!$('helper').hidden)$('alt').focus();return}
+ if(b.id==='aplicar'){const a=Number($('alt').value);if(!a)return;const n=S.hniv||'intermedio',o={inicio:[-20,-10],intermedio:[-15,-5],avanzado:[-10,0]}[n];S.lmin=a+o[0];S.lmax=a+o[1];pintaFiltros();busca();return}
+ if(b.dataset.cmp!=null){const p=D[+b.dataset.cmp],i=S.cmp.indexOf(p.url);if(i>=0)S.cmp.splice(i,1);else{if(S.cmp.length>=3){alertBar();return}S.cmp.push(p.url)}busca();return}
+ if(b.id==='cmpgo'){abreCmp();return}
+ if(b.id==='cmpx'){S.cmp=[];busca();return}
+ if(b.id==='mclose'){$('modal').hidden=true;return}
+ if(b.id==='more'){S.lim+=30;busca();return}
+ if(b.id==='limpiar'){Object.assign(S,{gen:'',tipo:new Set(),nivel:new Set(),lmin:null,lmax:null,patin:'',fij:'',talla:null,horma:'',flex:'',ext:new Set(),tfix:'',snow:'',q:'',lim:30});$('q').value='';pintaFiltros();busca();return}
+});
+function alertBar(){$('cmpn').textContent=t('max');setTimeout(pintaCmp,1600)}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
+let tq;$('q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{S.q=e.target.value.trim();S.lim=30;busca()},150)});
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id==='lmin'||id==='lmax'){const v=Number(e.target.value);S[id]=v||null;clearTimeout(tq);tq=setTimeout(busca,250)}
+ if(id==='talla'){const v=Number(String(e.target.value).replace(',','.'));S.talla=v||null;eqv();clearTimeout(tq);tq=setTimeout(busca,250)}
+});
+$('orden').addEventListener('change',e=>{S.orden=e.target.value;busca()});
+// ---------- idioma ----------
+const qs=new URLSearchParams(location.search),APP=qs.get('app')==='1';
+const setL=l=>{L=l;document.documentElement.dataset.lang=l;document.documentElement.lang=l;$('bes').setAttribute('aria-pressed',l==='es');$('bca').setAttribute('aria-pressed',l==='ca');try{localStorage.setItem('te-pres-lang',l)}catch(e){}pintaFiltros();if(D.length)busca();pintaUpd()};
+$('bes').addEventListener('click',()=>setL('es'));$('bca').addEventListener('click',()=>setL('ca'));
+if(APP){const bk=$('back');bk.hidden=false;bk.addEventListener('click',e=>{if(history.length>1){e.preventDefault();history.back()}})}
+let UPD='';function pintaUpd(){if(!UPD)return;const d=new Date(UPD);$('upd').textContent=t('upd')(d.toLocaleString(L==='ca'?'ca-ES':'es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}
+let l0=qs.get('lang');if(l0!=='es'&&l0!=='ca'){l0='es';try{l0=localStorage.getItem('te-pres-lang')||'es'}catch(e){}}
+setL(l0);
+if(matchMedia('(min-width:700px)').matches)$('fd').open=true;
+fetch('productos.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j.productos||[];UPD=j.actualizado||'';pintaUpd();busca()})
+ .catch(()=>{$('res').innerHTML='<div class="empty">Error</div>'});
+}
+</script>
+</body>
+</html>
