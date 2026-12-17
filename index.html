@@ -93,6 +93,15 @@ main.view.ample{max-width:1000px}
 .card.alerta{border:2px solid var(--accent)}
 .row{display:flex;align-items:center;gap:8px}
 .between{justify-content:space-between}
+.nou{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--accent-text);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.4;vertical-align:2px}
+.seg .nou{position:absolute;top:-7px;right:-2px;margin:0}.seg button{position:relative}
+.card.cerca{flex-direction:row;align-items:center;gap:14px;text-decoration:none;color:inherit;margin-top:10px;border:2px solid var(--verd);background:var(--verd-clar)}
+.card.cerca div{display:flex;flex-direction:column;gap:2px}.card.cerca b{font-size:18px}
+.cerca-ico{width:52px;height:52px;border-radius:14px;background:var(--verd);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.card.pres{flex-direction:row;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.card.pres img{width:84px;height:84px;object-fit:contain;flex:0 0 auto;background:#fff;border-radius:12px}
+.card.pres div{display:flex;flex-direction:column;gap:2px}.card.pres b{font-size:18px}
 .buit{padding:28px 16px;text-align:center;color:var(--gris);background:#fff;border:1px dashed var(--linia2);border-radius:16px}
 
 /* Horari */
@@ -664,7 +673,7 @@ async function pintaVista() {
   var el = document.getElementById('vista'); if (!el) return;
   var id = ++pintant;
   document.body.classList.toggle('fit', S.vista === 'horari');
-  el.classList.toggle('ample', S.vista === 'formacio' && S.formSub === 'guia');
+  el.classList.toggle('ample', S.vista === 'formacio' && (S.formSub === 'guia' || S.formSub === 'linies'));
   var fn = { horari: vHorari, sollicituds: vSollicituds, planificacio: vPlanificacio, documents: vDocuments, configuracio: vConfiguracio, formacio: vFormacio }[S.vista] || vHorari;
   try {
     var html = await fn();
@@ -1584,9 +1593,11 @@ function pct(a, t) { return t ? Math.round(100 * a / t) : 0; }
 async function vFormacio() {
   var sub = S.formSub || 'entrenament';
   var html = '<div class="cap"><h1>Formació</h1></div>' +
-    '<div class="seg" role="group" aria-label="Apartat">' + [['entrenament', 'Entrenament'], ['guia', 'Guia de producte']].map(function (x) {
-      return '<button data-act="form-sub" data-s="' + x[0] + '" aria-pressed="' + (sub === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    '<div class="seg" role="group" aria-label="Apartat">' + [['entrenament', 'Entrenament'], ['guia', 'Guia de producte'], ['linies', 'Línies'], ['presentacions', 'Presentacions']].map(function (x) {
+      return '<button data-act="form-sub" data-s="' + x[0] + '" aria-pressed="' + (sub === x[0]) + '">' + x[1] + (x[0] === 'presentacions' && hiHaPresNoves() ? NOU : '') + '</button>'; }).join('') + '</div>';
   if (sub === 'guia') return html + await htmlGuia();
+  if (sub === 'linies') return html + await htmlLinies();
+  if (sub === 'presentacions') return html + htmlPresentacions();
   var rk;
   try { rk = q(await sb.rpc('formacio_ranking')); }
   catch (e) { return html + '<div class="buit">' + esc(errMsg(e)) + '</div>'; }
@@ -1652,7 +1663,7 @@ async function htmlGestioFormacio() {
   if (f === 'fallades') vis = ll.filter(function (p) { return p.respostes > 0; }).sort(function (a, b) { return (a.encerts / a.respostes) - (b.encerts / b.respostes); });
   var html = '<h2 class="sec-title" style="margin-top:18px">Gestió de preguntes (admin)</h2>' +
     '<form class="card" data-form="form-importa" novalidate style="gap:10px"><b>Importar preguntes (JSON)</b>' +
-      '<p class="hint" style="margin:0">Enganxa el bloc que et preparo amb cada fitxa: una llista [ … ] de preguntes, o un objet { "categories", "productes" } per a la guia. Si una "clau" ja existeix, s’actualitza. Les preguntes marcades per revisar entren desactivades.</p>' +
+      '<p class="hint" style="margin:0">Enganxa el bloc que et preparo amb cada fitxa: una llista [ … ] de preguntes, un objet { "categories", "productes" } per a la guia, o una llista de línies de producte. Si una "clau" ja existeix, s’actualitza. Les preguntes marcades per revisar entren desactivades.</p>' +
       '<label class="sr" for="fi-json">JSON</label><textarea id="fi-json" name="json" class="inp" rows="5" placeholder="[ { &quot;clau&quot;: … } ]" style="font-family:monospace;font-size:12.5px"></textarea>' +
       '<div id="fi-err" class="msg-box ko hidden" role="alert"></div>' +
       '<button class="btn prim" type="submit">Importar</button></form>' +
@@ -1675,6 +1686,13 @@ async function importaFormacio(form) {
   if (!txt) return mostra('Enganxa primer el JSON.');
   try { dades = JSON.parse(txt); } catch (e) { return mostra('El JSON no és vàlid: ' + e.message); }
   var btn = form.querySelector('button[type=submit]');
+  var linies = Array.isArray(dades) && dades.length && dades[0] && dades[0].linia && dades[0].clau ? dades : (dades && !Array.isArray(dades) && Array.isArray(dades.linies) ? dades.linies : null);
+  if (linies) {
+    btn.disabled = true; btn.textContent = 'Important…';
+    try { var nl = q(await sb.rpc('formacio_importa_linies', { p: linies })); S.linies = null; toast(nl + ' línies importades'); pintaVista(); }
+    catch (e) { mostra(errMsg(e)); btn.disabled = false; btn.textContent = 'Importar'; }
+    return;
+  }
   if (dades && !Array.isArray(dades) && (dades.categories || dades.productes)) {
     btn.disabled = true; btn.textContent = 'Important…';
     try { var g = q(await sb.rpc('formacio_importa_guia', { p: dades })); S.guia = null; toast('Guia: ' + g.categories + ' categories i ' + g.productes + ' productes'); pintaVista(); }
@@ -1732,12 +1750,22 @@ var UIG = {
     conceptes: 'Conceptes clau', orientar: 'Com orientar el client', comparador: 'Comparador', model: 'Model', tots: 'Tots',
     toca: 'Toca un model per veure la fitxa ràpida. Llisca la taula cap als costats.', senseModels: 'Encara no hi ha models en aquesta categoria.',
     perQui: 'Per a qui', args: 'Arguments de venda', vc: 'Venda creuada', diu: 'Si el client diu…', revisar: 'Dades a revisar',
-    inactiu: 'Inactiu', amagar: 'Amagar aquest model al personal', mostrar: 'Tornar a mostrar al personal' },
+    inactiu: 'Inactiu', amagar: 'Amagar aquest model al personal', mostrar: 'Tornar a mostrar al personal',
+    linia: 'Línia', liniesBuit: 'Encara no hi ha línies de producte.', compLinies: 'Comparativa de línies', tocaLinia: 'Toca una línia per veure-la sencera.',
+    nivell: 'Nivell', us: 'Ús', horma: 'Horma', flex: 'Flex', tancament: 'Tancament', defineix: 'Què la defineix', escalat: 'Dins de la línia',
+    explicar: 'Com explicar-ho al client', dubtes: 'Si el client pregunta…', difer: 'Diferència amb altres línies', models: 'Models a la botiga',
+    capModelLinia: 'Encara no hi ha models d\u2019aquesta línia a la guia.', fonts: 'Fonts', temporada: 'Temporada', veureLinia: 'Veure la línia',
+    amagarL: 'Amagar aquesta línia al personal', mostrarL: 'Tornar a mostrar al personal' },
   es: { guiaBuida: 'La guía aún está vacía.', cerca: 'Busca un modelo…', resultats: 'Resultados', capModel: 'Ningún modelo encontrado.',
     conceptes: 'Conceptos clave', orientar: 'Cómo orientar al cliente', comparador: 'Comparador', model: 'Modelo', tots: 'Todos',
     toca: 'Toca un modelo para ver la ficha rápida. Desliza la tabla hacia los lados.', senseModels: 'Todavía no hay modelos en esta categoría.',
     perQui: 'Para quién', args: 'Argumentos de venta', vc: 'Venta cruzada', diu: 'Si el cliente dice…', revisar: 'Datos a revisar',
-    inactiu: 'Inactivo', amagar: 'Ocultar este modelo al personal', mostrar: 'Volver a mostrar al personal' }
+    inactiu: 'Inactivo', amagar: 'Ocultar este modelo al personal', mostrar: 'Volver a mostrar al personal',
+    linia: 'Línea', liniesBuit: 'Todavía no hay líneas de producto.', compLinies: 'Comparativa de líneas', tocaLinia: 'Toca una línea para verla entera.',
+    nivell: 'Nivel', us: 'Uso', horma: 'Horma', flex: 'Flex', tancament: 'Cierre', defineix: 'Qué la define', escalat: 'Dentro de la línea',
+    explicar: 'Cómo explicárselo al cliente', dubtes: 'Si el cliente pregunta…', difer: 'Diferencia con otras líneas', models: 'Modelos en la tienda',
+    capModelLinia: 'Todavía no hay modelos de esta línea en la guía.', fonts: 'Fuentes', temporada: 'Temporada', veureLinia: 'Ver la línea',
+    amagarL: 'Ocultar esta línea al personal', mostrarL: 'Volver a mostrar al personal' }
 };
 function GL() { if (!S.guiaLang) S.guiaLang = llegeix('te_guia_lang') === 'es' ? 'es' : 'ca'; return S.guiaLang; }
 function UG(k) { return UIG[GL()][k]; }
@@ -1771,6 +1799,7 @@ function prodsGuia(cat) {
 async function htmlGuia() {
   var g;
   try { g = await carregaGuia(); } catch (e) { return '<div class="buit">' + esc(errMsg(e)) + '</div>'; }
+  try { await carregaLinies(); } catch (e) { /* encara sense taula de línies */ }
   if (!g.categories.length) return '<div class="buit">' + UG('guiaBuida') + '</div>';
   var c = catGuia();
   var html = '<div class="chips" role="group" aria-label="Categoria">' + g.categories.map(function (x) {
@@ -1839,7 +1868,130 @@ function modalProducte(id) {
       (objs.length ? '<h3 class="sec-title">' + UG('diu') + '</h3>' + objs.map(function (o) {
         return '<div class="card" style="gap:4px"><b>«' + esc(o.objeccio) + '»</b><span>' + esc(o.resposta) + '</span></div>'; }).join('') : '') +
       (nota ? '<div class="msg-box warn">' + UG('revisar') + ': ' + esc(nota) + '</div>' : '') +
+      (liniaDe(p) ? '<button class="btn" data-act="linia-obre" data-id="' + liniaDe(p).id + '">' + UG('linia') + ': <b>' + esc(liniaDe(p).linia) + '</b> →</button>' : '') +
       (esAdmin() ? '<button class="btn small' + (p.activa ? '' : ' prim') + '" data-act="guia-activa" data-id="' + p.id + '" data-v="' + (p.activa ? 0 : 1) + '">' + (p.activa ? UG('amagar') : UG('mostrar')) + '</button>' : '') +
+    '</div>');
+}
+
+/* ---------- Línies de producte (marca › categoria › línia › models) ---------- */
+function lx(l, f) { var d = l.dades || {}, e = d.es || {}; return (GL() === 'es' && e[f] != null && e[f] !== '') ? e[f] : d[f]; }
+function lPerfil(l, k) { var a = (GL() === 'es' && l.dades.es && l.dades.es.perfil) || {}; return a[k] || (l.dades.perfil || {})[k] || '–'; }
+function lCat(l) { return (GL() === 'es' && l.dades.es && l.dades.es.categoria) || l.categoria; }
+/* Presentacions de marca: pàgines estàtiques a formacio/<marca>/ dins el mateix repositori */
+var PRESENTACIONS = [
+  { clau: 'atomic', marca: 'Atomic', dir: 'formacio/atomic/', img: 'formacio/atomic/img/q98.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
+  { clau: 'head', marca: 'Head', dir: 'formacio/head/', img: 'formacio/head/img/ssrally.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
+  { clau: 'salomon', marca: 'Salomon', dir: 'formacio/salomon/', img: 'formacio/salomon/img/sm10.webp', ca: 'Esquís, botes i fixacions 2026/27', es: 'Esquís, botas y fijaciones 2026/27', nou: '2026-12-17' },
+  { clau: 'fischer', marca: 'Fischer', dir: 'formacio/fischer/', img: 'formacio/fischer/img/curvnoize.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
+  { clau: 'nordica', marca: 'Nordica', dir: 'formacio/nordica/', img: 'formacio/nordica/img/sf85.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
+  { clau: 'rossignol', marca: 'Rossignol', dir: 'formacio/rossignol/', img: 'formacio/rossignol/img/hero.webp', ca: 'Esquís i botes 2026/27', es: 'Esquís y botas 2026/27', nou: '2026-12-17' },
+  { clau: 'lange', marca: 'Lange', dir: 'formacio/lange/', img: 'formacio/lange/img/sh120.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
+  { clau: 'tecnica', marca: 'Tecnica', dir: 'formacio/tecnica/', img: 'formacio/tecnica/img/m1.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
+  { clau: 'dalbello', marca: 'Dalbello', dir: 'formacio/dalbello/', img: 'formacio/dalbello/img/pant.webp', ca: 'Botes 2026/27', es: 'Botas 2026/27', nou: '2026-12-17' },
+  { clau: 'nitro', marca: 'Nitro · Ride · K2', dir: 'formacio/nitro/', img: 'formacio/nitro/img/tpk.webp', ca: 'Snowboard 2026/27', es: 'Snowboard 2026/27', nou: '2026-12-17' },
+  { clau: 'otras', marca_ca: 'Altres marques', marca_es: 'Otras marcas', marca: 'Altres marques', dir: 'formacio/otras/', img: 'formacio/otras/img/fbsrc.webp', ca: 'Blizzard, Dynastar, Völkl, Van Deer, K2, Roxa, Tyrolia…', es: 'Blizzard, Dynastar, Völkl, Van Deer, K2, Roxa, Tyrolia…', nou: '2026-12-17' },
+  { clau: 'travesia', marca_ca: 'Travessa', marca_es: 'Travesía', marca: 'Travessa', dir: 'formacio/travesia/', img: 'formacio/travesia/img/rt11.webp', ca: 'ATK, Dynafit, Fritschi, Ski Trab, Backland…', es: 'ATK, Dynafit, Fritschi, Ski Trab, Backland…', nou: '2026-12-17' }
+];
+/* "NEW" fins que la persona l'obre, com a molt 45 dies des de la data "nou" */
+function presNova(p) {
+  if (!p.nou || llegeix('te_pres_vist_' + p.clau)) return false;
+  return (Date.now() - new Date(p.nou + 'T00:00:00').getTime()) < 45 * 864e5;
+}
+var CERCADOR = { clau: 'buscador', nou: '2026-12-17' };
+function hiHaPresNoves() { return presNova(CERCADOR) || PRESENTACIONS.some(presNova); }
+var NOU = '<span class="nou">NEW</span>';
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-pres]');
+  if (a) guarda('te_pres_vist_' + a.getAttribute('data-pres'), '1');
+});
+function htmlPresentacions() {
+  var l = GL();
+  return '<div class="row between" style="gap:8px"><p class="hint" style="margin:0">' + (l === 'es' ? 'Presentaciones por marca, con lo que tenemos en tienda. Se abren en el idioma elegido.' : 'Presentacions per marca, amb el que tenim a la botiga. S’obren en l’idioma triat.') + '</p>' +
+    '<div class="seg" role="group" aria-label="Idioma" style="flex:0 0 auto">' + [['ca', 'CA'], ['es', 'ES']].map(function (x) {
+      return '<button data-act="guia-lang" data-l="' + x[0] + '" aria-pressed="' + (l === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    '<a class="card link cerca" data-pres="buscador" href="' + esc('formacio/buscador/?lang=' + l + '&app=1') + '"><span class="cerca-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><div><b>' + (l === 'es' ? 'Buscador de producto' : 'Cercador de producte') + (presNova(CERCADOR) ? ' ' + NOU : '') + '</b><span class="hint">' + (l === 'es' ? 'Por talla, longitud, tipo, nivel… y compara hasta 3' : 'Per talla, llargada, tipus, nivell… i compara’n fins a 3') + '</span></div></a>' +
+    '<div class="pres-grid">' + PRESENTACIONS.map(function (p) {
+      return '<a class="card link pres" data-pres="' + esc(p.clau) + '" href="' + esc(p.dir + '?lang=' + l + '&app=1') + '"><img src="' + esc(p.img) + '" alt="" loading="lazy"><div><b>' + esc(l === 'es' ? (p.marca_es || p.marca) : (p.marca_ca || p.marca)) + (presNova(p) ? ' ' + NOU : '') + '</b><span class="hint">' + esc(l === 'es' ? p.es : p.ca) + '</span></div></a>';
+    }).join('') + '</div>';
+}
+async function carregaLinies(forca) {
+  if (!S.linies || forca) S.linies = q(await sb.from('form_linies').select('*').order('marca').order('categoria').order('ordre').order('linia'));
+  return S.linies;
+}
+/* La línia d'un model: mateixa marca i el text de "match" més llarg que aparegui al nom */
+function liniaDe(p) {
+  if (!S.linies || !p) return null;
+  var nom = (p.marca + ' ' + p.model).toLowerCase(), millor = null, llarg = 0;
+  S.linies.forEach(function (l) {
+    if (String(l.marca).toLowerCase() !== String(p.marca || '').toLowerCase()) return;
+    ((l.dades && l.dades.match) || []).forEach(function (m) {
+      m = String(m).toLowerCase();
+      if (m && nom.indexOf(m) >= 0 && m.length > llarg) { millor = l; llarg = m.length; }
+    });
+  });
+  return millor;
+}
+async function htmlLinies() {
+  var ll;
+  try { ll = await carregaLinies(); try { await carregaGuia(); } catch (e) { /* sense guia: no es mostren models */ } }
+  catch (e) { return '<div class="buit">' + esc(errMsg(e)) + '</div>'; }
+  if (!ll.length) return '<div class="buit">' + UG('liniesBuit') + '</div>';
+  var marques = []; ll.forEach(function (l) { if (marques.indexOf(l.marca) < 0) marques.push(l.marca); });
+  if (marques.indexOf(S.lMarca) < 0) S.lMarca = marques[0];
+  var deMarca = ll.filter(function (l) { return l.marca === S.lMarca; });
+  var cats = []; deMarca.forEach(function (l) { if (cats.indexOf(l.categoria) < 0) cats.push(l.categoria); });
+  if (cats.indexOf(S.lCat) < 0) S.lCat = cats[0];
+  var vis = deMarca.filter(function (l) { return l.categoria === S.lCat; });
+  var cols = ['nivell', 'us', 'horma', 'flex', 'tancament'];
+  var html = '<div class="row" style="gap:8px;flex-wrap:wrap"><div class="chips" role="group" aria-label="Marca" style="flex:1">' + marques.map(function (m) {
+      return '<button class="chip" data-act="linia-marca" data-m="' + esc(m) + '" aria-pressed="' + (m === S.lMarca) + '">' + esc(m) + '</button>'; }).join('') + '</div>' +
+    '<div class="seg idioma" role="group" aria-label="Idioma">' + [['ca', 'CA'], ['es', 'ES']].map(function (x) {
+      return '<button data-act="guia-lang" data-l="' + x[0] + '" aria-pressed="' + (GL() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  if (cats.length > 1) html += '<div class="chips" role="group" aria-label="Categoria">' + cats.map(function (c) {
+    var ex = deMarca.filter(function (l) { return l.categoria === c; })[0];
+    return '<button class="chip" data-act="linia-cat" data-c="' + esc(c) + '" aria-pressed="' + (c === S.lCat) + '">' + esc(lCat(ex)) + '</button>'; }).join('') + '</div>';
+  html += '<h2 class="sec-title" style="margin-top:4px">' + UG('compLinies') + ' · ' + esc(S.lMarca) + ' · ' + esc(lCat(vis[0])) + (vis[0].temporada ? ' · ' + esc(vis[0].temporada) : '') + '</h2>' +
+    '<div class="comp-wrap"><table class="comp"><thead><tr><th>' + UG('linia') + '</th>' + cols.map(function (k) { return '<th>' + UG(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    vis.map(function (l) {
+      return '<tr data-act="linia-obre" data-id="' + l.id + '"' + (l.activa ? '' : ' class="inactiu"') + '><th><b>' + esc(l.linia) + '</b></th>' +
+        cols.map(function (k) { return '<td>' + esc(lPerfil(l, k)) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div><p class="hint" style="margin:0">' + UG('tocaLinia') + '</p>' +
+    vis.map(function (l) {
+      var n = (S.guia && S.guia.productes || []).filter(function (p) { return liniaDe(p) === l; }).length;
+      return '<button class="card link" data-act="linia-obre" data-id="' + l.id + '" style="' + (l.activa ? '' : 'opacity:.6') + '"><div class="row between"><b>' + esc(l.linia) + '</b>' +
+        '<span class="row">' + (n ? '<span class="tag neutre">' + n + ' model' + (n > 1 ? 's' : '') + '</span>' : '') + (l.activa ? '' : '<span class="tag ko">' + UG('inactiu') + '</span>') + '</span></div>' +
+        '<span style="line-height:1.4">' + esc(lx(l, 'resum') || '') + '</span><span class="hint">' + esc(lPerfil(l, 'horma')) + ' · ' + esc(lPerfil(l, 'flex')) + '</span></button>';
+    }).join('');
+  return html;
+}
+function modalLinia(id) {
+  var l = (S.linies || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!l) return;
+  var cols = ['nivell', 'us', 'horma', 'flex', 'tancament'];
+  var llista = function (a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; };
+  var models = (S.guia && S.guia.productes || []).filter(function (p) { return liniaDe(p) === l && (p.activa || esAdmin()); });
+  var dubtes = lx(l, 'dubtes') || [], fonts = (l.dades && l.dades.fonts) || [], rev = lx(l, 'revisar');
+  obreModal(capModal(l.marca + ' · ' + l.linia) +
+    '<div class="sheet-cos">' +
+      '<div class="row" style="flex-wrap:wrap"><span class="tag neutre">' + esc(lCat(l)) + '</span>' + (l.temporada ? '<span class="tag neutre">' + UG('temporada') + ' ' + esc(l.temporada) + '</span>' : '') +
+        (l.activa ? '' : '<span class="tag ko">' + UG('inactiu') + '</span>') +
+        '<span class="seg idioma" style="margin-left:auto" role="group" aria-label="Idioma">' + [['ca', 'CA'], ['es', 'ES']].map(function (x) {
+          return '<button data-act="guia-lang" data-l="' + x[0] + '" data-linia="' + l.id + '" aria-pressed="' + (GL() === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
+      (lx(l, 'resum') ? '<p style="margin:0;font-weight:700;line-height:1.45">' + esc(lx(l, 'resum')) + '</p>' : '') +
+      '<div class="card dades">' + cols.map(function (k) { return '<div><span class="hint">' + UG(k) + '</span><b>' + esc(lPerfil(l, k)) + '</b></div>'; }).join('') + '</div>' +
+      '<div class="fitxa">' +
+        (lx(l, 'per_a_qui') ? '<div><b>' + UG('perQui') + ':</b> ' + esc(lx(l, 'per_a_qui')) + '</div>' : '') +
+        ((lx(l, 'defineix') || []).length ? '<div><b>' + UG('defineix') + ':</b>' + llista(lx(l, 'defineix')) + '</div>' : '') +
+        (lx(l, 'escalat') ? '<div><b>' + UG('escalat') + ':</b> ' + esc(lx(l, 'escalat')) + '</div>' : '') + '</div>' +
+      ((lx(l, 'explicar') || []).length ? '<h3 class="sec-title">' + UG('explicar') + '</h3><div class="fitxa">' + llista(lx(l, 'explicar')) + '</div>' : '') +
+      (dubtes.length ? '<h3 class="sec-title">' + UG('dubtes') + '</h3>' + dubtes.map(function (d) {
+        return '<div class="card" style="gap:4px"><b>«' + esc(d.p) + '»</b><span>' + esc(d.r) + '</span></div>'; }).join('') : '') +
+      (lx(l, 'diferencies') ? '<h3 class="sec-title">' + UG('difer') + '</h3><div class="fitxa">' + esc(lx(l, 'diferencies')) + '</div>' : '') +
+      '<h3 class="sec-title">' + UG('models') + ' (' + models.length + ')</h3>' +
+      (models.length ? models.map(filaProd).join('') : '<div class="buit" style="padding:14px">' + UG('capModelLinia') + '</div>') +
+      (rev ? '<div class="msg-box warn">' + UG('revisar') + ': ' + esc(rev) + '</div>' : '') +
+      (fonts.length ? '<details class="card plega"><summary><b>' + UG('fonts') + '</b></summary><ul style="margin:0;padding-left:18px;line-height:1.6">' + fonts.map(function (f) {
+        return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.nom) + '</a></li>'; }).join('') + '</ul></details>' : '') +
+      (esAdmin() ? '<button class="btn small' + (l.activa ? '' : ' prim') + '" data-act="linia-activa" data-id="' + l.id + '" data-v="' + (l.activa ? 0 : 1) + '">' + (l.activa ? UG('amagarL') : UG('mostrarL')) + '</button>' : '') +
     '</div>');
 }
 
@@ -1961,9 +2113,22 @@ document.addEventListener('click', async function (e) {
       case 'guia-prod': modalProducte(el.getAttribute('data-id')); break;
       case 'guia-lang': {
         S.guiaLang = el.getAttribute('data-l'); guarda('te_guia_lang', S.guiaLang);
-        var prodObert = el.getAttribute('data-prod');
-        if (prodObert) { tancaModal(); pintaVista(); modalProducte(prodObert); } else pintaVista();
+        var prodObert = el.getAttribute('data-prod'), liniaOberta = el.getAttribute('data-linia');
+        if (prodObert) { tancaModal(); pintaVista(); modalProducte(prodObert); }
+        else if (liniaOberta) { tancaModal(); pintaVista(); modalLinia(liniaOberta); }
+        else pintaVista();
         break;
+      }
+      case 'linia-marca': S.lMarca = el.getAttribute('data-m'); S.lCat = null; pintaVista(); break;
+      case 'linia-cat': S.lCat = el.getAttribute('data-c'); pintaVista(); break;
+      case 'linia-obre':
+        if (!S.linies) await carregaLinies();
+        modalLinia(el.getAttribute('data-id')); break;
+      case 'linia-activa': {
+        var onl = el.getAttribute('data-v') === '1', lid = el.getAttribute('data-id');
+        q(await sb.from('form_linies').update({ activa: onl }).eq('id', lid));
+        toast(onl ? 'Línia visible per al personal' : 'Línia amagada al personal');
+        await carregaLinies(true); tancaModal(); pintaVista(); modalLinia(lid); break;
       }
       case 'sug-resol': {
         var rid = el.getAttribute('data-id'), inpR = document.getElementById('sug-r-' + rid);
