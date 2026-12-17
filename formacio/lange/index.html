@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lange · Esquí 2026/27</title>
+<meta name="claude:search" content="Presentación de formación de producto de Lange para la temporada 2026/27, pensada para el móvil. Se pasa deslizando y tiene un selector de idioma castellano o catalán. Muestra familias de esquís, botas y fijaciones con foto de cada modelo, tecnologías y frases de venta, con los colores azul y naranja de la tienda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--cr:#F0F7FC;--dk:#1C2021;--nt:#2272AB;--bl:#1379BE;--rd:#B83F12;--or:#F35B25;--rl:#FFCDB6;--tx:#33383B;--ln:#C9D6E2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--nt)}
+body{font:17px/1.45 Inter,Arial,sans-serif;color:var(--dk);overflow:hidden}
+.ca{display:none}html[data-lang=ca] .ca{display:inline}html[data-lang=ca] .es{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bl);color:#fff}
+.brand{font:600 18px/1 Oswald,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.brand b{color:#fff;font-weight:600;opacity:.85}
+.lang{display:flex;border:2px solid #fff;border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;min-width:48px;height:36px;display:grid;place-items:center;font:700 15px Inter,Arial,sans-serif;color:#fff}
+.lang button[aria-pressed=true]{background:#fff;color:var(--bl)}
+.lang button:focus-visible,.nav button:focus-visible{outline:3px solid var(--rl);outline-offset:2px}
+.deck{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;background:var(--cr);padding:60px 16px 64px}
+.slide.dark{background:var(--nt);color:#fff}
+.in{max-width:560px;margin:0 auto}
+.nav{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:rgba(28,32,33,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff}
+.nav button{all:unset;cursor:pointer;width:44px;height:36px;display:grid;place-items:center;border-radius:999px;font:700 20px Inter,sans-serif}
+.nav button:disabled{opacity:.3;cursor:default}
+.count{font:600 13px Inter,sans-serif;min-width:44px;text-align:center}
+.bar{position:fixed;left:0;top:0;height:4px;background:var(--or);z-index:6;transition:width .25s}
+</style>
+<header class="top"><span style="display:flex;align-items:center"><a class="back" id="back" href="../../" hidden>‹ App</a><span class="brand">Lange <b>26/27</b></span></span>
+<div class="lang" role="group" aria-label="Idioma / Idioma"><button id="bes" aria-pressed="true">ES</button><button id="bca" aria-pressed="false">CA</button></div></header>
+<div class="bar" id="bar"></div>
+<style>
+.eb{font:700 13px/1.3 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--rd);margin:8px 0 10px}
+.dark .eb{color:#fff;opacity:.92}
+h1{font:700 76px/.95 Oswald,Arial,sans-serif;text-transform:uppercase;margin:6px 0 0}
+h2{font:600 36px/1.05 Oswald,Arial,sans-serif;text-transform:uppercase;margin:0 0 10px}
+h3{font:600 24px/1.15 Oswald,Arial,sans-serif;margin:0}
+h4{font:600 19px/1.15 Oswald,Arial,sans-serif;margin:0 0 2px;color:var(--dk)}
+p{margin:0;color:var(--tx)}.dark p{color:#fff}
+b{color:var(--dk)}.dark b{color:#fff}
+.big{font:500 30px/1.15 Oswald,Arial,sans-serif;color:var(--dk);margin:4px 0 18px}.dark .big{color:#fff}
+.lead{font:500 22px/1.2 Oswald,Arial,sans-serif;color:var(--dk);margin:0 0 16px}.dark .lead{color:#fff}
+.small{font-size:14px;margin-top:14px}
+.stack{display:flex;flex-direction:column;gap:12px}.stack.tight{gap:9px}
+.card{background:#fff;border:2px solid var(--ln);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:5px}
+.card p,.card h3{color:var(--dk)}.card p{color:var(--tx)}.card b{color:var(--dk)}
+.card.red{border-color:var(--or);border-left-width:9px}
+.dark .card{border-color:#fff}.dark .card h3{color:var(--dk)}.dark .card p{color:var(--tx)}.dark .card b{color:var(--dk)}
+.dark .card.red{border-color:var(--or)}
+.card.mini{padding:10px 14px;gap:2px}
+.lbl{font:700 12px/1.3 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--rd)!important}
+.models{font-weight:600;color:var(--dk)!important}
+.num{font:700 40px/1 Oswald,sans-serif;color:var(--rd)!important}
+.arrow{font:600 19px/1.2 Oswald,sans-serif;color:var(--rd)!important}
+.tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--rd);color:#fff;font:700 11px/1.5 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+.note{background:#FFE9B8;border-radius:14px;padding:10px 14px;margin:0 0 14px;color:#3F2A00!important;font-size:15px}
+.note p{color:#3F2A00!important}.note b{color:#3F2A00!important}.big2{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.quote{background:#fff;border-left:9px solid var(--or);border-radius:0 16px 16px 0;padding:14px 16px}.quote p{font:500 20px/1.3 Oswald,sans-serif;color:var(--dk)}
+.prods{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.prod{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;background:#fff;border:2px solid var(--ln);border-radius:16px;padding:8px 12px 8px 8px;text-decoration:none;color:inherit}
+.prod img{width:92px;height:92px;object-fit:contain;display:block}
+.prod p{font-size:15px;line-height:1.35;color:var(--tx)!important}
+.prod .spec{font:600 13px/1.3 Inter,sans-serif;color:var(--rd)!important;margin-bottom:2px}
+.prods.compact{gap:7px}.compact .prod{grid-template-columns:64px 1fr;padding:5px 10px 5px 5px}.compact .prod img{width:64px;height:64px}.compact h4{font-size:17px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid2 .card{padding:10px 12px}.grid2 .card:first-child{grid-column:1/-1}.grid2 h3{font-size:21px}.grid2 .models{font-size:14px}
+.tight .card.mini h3{font-size:20px}.tight .card.mini p{font-size:15px;line-height:1.35}
+.que{background:#fff;border:2px solid var(--ln);border-radius:14px;margin:0 0 10px}
+.que summary{cursor:pointer;list-style:none;padding:11px 14px;font:600 16px/1.3 Inter,sans-serif;color:var(--rd);display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.que summary::-webkit-details-marker{display:none}.que summary::after{content:"+";font-size:22px;line-height:1}.que[open] summary::after{content:"–"}
+.que p{padding:0 14px 12px;font-size:15px;line-height:1.45;color:var(--tx)!important}.que b{color:var(--dk)!important}
+.dark .que{border-color:#fff}
+.back{all:unset;cursor:pointer;font:600 15px Inter,sans-serif;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 12px;margin-right:10px}.back[hidden]{display:none}
+.sub{font:700 12px/1.3 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--rd);margin:6px 0 0}
+.cover{display:flex;flex-direction:column;min-height:calc(100dvh - 170px)}
+.hero{width:100%;max-width:340px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:24px;margin:18px auto 14px;display:block}
+.hint{font:700 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff!important;margin-top:auto}
+.heroprod{display:block;background:#fff;border-radius:22px;margin:0 0 14px}.heroprod img{width:100%;max-height:300px;object-fit:contain;display:block}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.facts>div{background:#fff;border:2px solid var(--ln);border-radius:14px;padding:8px 10px}
+.fact{font:700 20px/1.1 Oswald,sans-serif;color:var(--dk)}
+@media(min-width:700px){.slide{padding:84px 32px 100px}h2{font-size:46px}}
+</style>
+<main class="deck" id="deck">
+<section class="slide dark" id="portada"><div class="in"><div class="cover"><p class="eb"><span class="es">Formación de producto · Tècnic Esports</span><span class="ca">Formació de producte · Tècnic Esports</span></p>
+<h1>Lange</h1><p class="big"><span class="es">Botas 2026/27</span><span class="ca">Botes 2026/27</span></p><p class="lead"><span class="es">Familias, tecnologías y lo que tenemos en tienda, con cómo recomendarlo.</span><span class="ca">Famílies, tecnologies i el que tenim a la botiga, amb com recomanar-ho.</span></p>
+<img class="hero" src="img/sh120.webp" alt="Lange" width="350" height="350">
+<p class="hint"><span class="es">Desliza para avanzar ›</span><span class="ca">Llisca per avançar ›</span></p></div></div></section>
+<section class="slide" id="marca"><div class="in"><p class="eb">La marca en una idea</p><p class="big"><span class="es">La bota de las carreras: precisión y potencia, ahora también con comodidad.</span><span class="ca">La bota de les curses: precisió i potència, ara també amb comoditat.</span></p><div class="stack"><div class="card"><p class="lbl"><span class="es">Su historia</span><span class="ca">La seva història</span></p><h3><span class="es">Pionera de la bota de plástico</span><span class="ca">Pionera de la bota de plàstic</span></h3><p><span class="es">Nació en Estados Unidos y es una referencia en competición desde hace décadas.</span><span class="ca">Va néixer als Estats Units i és una referència en competició des de fa dècades.</span></p></div><div class="card red"><p class="lbl"><span class="es">Su sello</span><span class="ca">El seu segell</span></p><h3>Dual Core</h3><p><span class="es">Plástico rígido donde se transmite la potencia y blando donde envuelve el pie.</span><span class="ca">Plàstic rígid on es transmet la potència i tou on embolcalla el peu.</span></p></div><div class="card"><p class="lbl"><span class="es">Novedad</span><span class="ca">Novetat</span></p><h3>Shadow</h3><p><span class="es">Sistema Dual Pivot + Suspension Blade: hasta un 26% más de fuerza con el mismo esfuerzo.</span><span class="ca">Sistema Dual Pivot + Suspension Blade: fins a un 26% més de força amb el mateix esforç.</span></p></div></div></div></section>
+<section class="slide dark" id="familias"><div class="in"><p class="eb"><span class="es">Familias</span><span class="ca">Famílies</span></p><h2><span class="es">¿Qué es cada familia?</span><span class="ca">Què és cada família?</span></h2><div class="stack tight"><div class="card mini red"><p class="lbl"><span class="es">MV 100 mm · rendimiento</span><span class="ca">MV 100 mm · rendiment</span></p><h3>Shadow</h3><p><span class="es">La gran novedad: amplifica la fuerza del esquiador y absorbe vibraciones.</span><span class="ca">La gran novetat: amplifica la força de l’esquiador i absorbeix vibracions.</span></p></div><div class="card mini"><p class="lbl"><span class="es">103 mm · comodidad</span><span class="ca">103 mm · comoditat</span></p><h3>Concept</h3><p><span class="es">Horma Comfort, BOA abajo y hebillas arriba, fácil de calzar.</span><span class="ca">Horma Comfort, BOA a baix i sivelles a dalt, fàcil de calçar.</span></p></div><div class="card mini"><p class="lbl"><span class="es">102 mm · pie ancho</span><span class="ca">102 mm · peu ample</span></p><h3>LX</h3><p><span class="es">Ajuste amplio con el rendimiento Lange; postura Natural Stance.</span><span class="ca">Ajust ampli amb el rendiment Lange; postura Natural Stance.</span></p></div><div class="card mini"><p class="lbl"><span class="es">Niñas</span><span class="ca">Nenes</span></p><h3>Starlet</h3><p><span class="es">Junior para niñas de hasta 10 años.</span><span class="ca">Júnior per a nenes de fins a 10 anys.</span></p></div></div></div></section>
+<section class="slide" id="shadow"><div class="in"><p class="eb"><span class="es">Botas · MV 100 mm</span><span class="ca">Botes · MV 100 mm</span></p><h2>Shadow</h2><details class="que"><summary><span class="es">¿Qué tiene de especial?</span><span class="ca">Què té d’especial?</span></summary><p><span class="es">En lugar del eje trasero fijo, separa los puntos de anclaje (<b>Dual Pivot</b>) y une caña y carcasa con una lámina (<b>Suspension Blade</b>): más potencia y control para el mismo esfuerzo y menos vibraciones.</span><span class="ca">En lloc de l’eix posterior fix, separa els punts d’ancoratge (<b>Dual Pivot</b>) i uneix canya i carcassa amb una làmina (<b>Suspension Blade</b>): més potència i control per al mateix esforç i menys vibracions.</span></p></details><div class="prods compact"><a class="prod" href="https://tecnicesports.com/shadow-100-mv-gw-146120"><img src="img/sh100.webp" alt="Shadow 100 MV GW" loading="lazy" width="350" height="350"><div><h4>Shadow 100 MV GW</h4><p class="spec">Flex 100</p><p><span class="es">Rendimiento con menos esfuerzo.</span><span class="ca">Rendiment amb menys esforç.</span></p></div></a><a class="prod" href="https://tecnicesports.com/shadow-110-mv-gw-144313"><img src="img/sh110.webp" alt="Shadow 110 MV GW" loading="lazy" width="350" height="350"><div><h4>Shadow 110 MV GW</h4><p class="spec">Flex 110</p><p><span class="es">Más potencia para esquiadores avanzados.</span><span class="ca">Més potència per a esquiadors avançats.</span></p></div></a><a class="prod" href="https://tecnicesports.com/shadow-120-mv-gw-148882"><img src="img/sh120.webp" alt="Shadow 120 MV GW" loading="lazy" width="350" height="350"><div><h4>Shadow 120 MV GW<span class="tag">Top</span></h4><p class="spec">Flex 120</p><p><span class="es">Máximo de la gama en tienda.</span><span class="ca">Màxim de la gamma a la botiga.</span></p></div></a><a class="prod" href="https://tecnicesports.com/shadow-85-w-mv-gw-146122"><img src="img/sh85w.webp" alt="Shadow 85 W MV GW" loading="lazy" width="350" height="350"><div><h4>Shadow 85 W MV GW</h4><p class="spec"><span class="es">Mujer · Flex 85</span><span class="ca">Dona · Flex 85</span></p><p><span class="es">Fácil de llevar, con toda la tecnología.</span><span class="ca">Fàcil de portar, amb tota la tecnologia.</span></p></div></a><a class="prod" href="https://tecnicesports.com/shadow-115-w-mv-gw-148883"><img src="img/sh115w.webp" alt="Shadow 115 W MV GW" loading="lazy" width="350" height="350"><div><h4>Shadow 115 W MV GW</h4><p class="spec"><span class="es">Mujer · Flex 115</span><span class="ca">Dona · Flex 115</span></p><p><span class="es">Esquiadoras exigentes.</span><span class="ca">Esquiadores exigents.</span></p></div></a></div></div></section>
+<section class="slide dark" id="concept"><div class="in"><p class="eb"><span class="es">Botas · Comodidad</span><span class="ca">Botes · Comoditat</span></p><h2>Concept · LX · Starlet</h2><div class="prods"><a class="prod" href="https://tecnicesports.com/concept-11-gw-boa-146119"><img src="img/c11.webp" alt="Concept 11 GW BOA" loading="lazy" width="350" height="350"><div><h4>Concept 11 GW BOA</h4><p class="spec">103 mm · Flex 110 · BOA</p><p><span class="es">Cómoda y fácil de calzar, con control.</span><span class="ca">Còmoda i fàcil de calçar, amb control.</span></p></div></a><a class="prod" href="https://tecnicesports.com/concept-10-5-boa-w-gw-146123"><img src="img/c105w.webp" alt="Concept 10.5 BOA W GW" loading="lazy" width="350" height="350"><div><h4>Concept 10.5 BOA W GW</h4><p class="spec"><span class="es">103 mm · Mujer · Flex 105</span><span class="ca">103 mm · Dona · Flex 105</span></p><p><span class="es">Ajuste envolvente para esquiadoras.</span><span class="ca">Ajust envolupant per a esquiadores.</span></p></div></a><a class="prod" href="https://tecnicesports.com/lx-90-hv-142432"><img src="img/lx90.webp" alt="LX 90 HV" loading="lazy" width="350" height="350"><div><h4>LX 90 HV</h4><p class="spec">102 mm · Flex 90</p><p><span class="es">Pie ancho con sensación Lange.</span><span class="ca">Peu ample amb sensació Lange.</span></p></div></a><a class="prod" href="https://tecnicesports.com/starlet-60-142434"><img src="img/starlet.webp" alt="Starlet 60" loading="lazy" width="350" height="350"><div><h4>Starlet 60</h4><p class="spec"><span class="es">Niñas · Flex 60</span><span class="ca">Nenes · Flex 60</span></p><p><span class="es">Ligera y fácil de controlar.</span><span class="ca">Lleugera i fàcil de controlar.</span></p></div></a></div></div></section>
+<section class="slide" id="cliente"><div class="in"><p class="eb"><span class="es">En tienda</span><span class="ca">A la botiga</span></p><h2><span class="es">El cliente dice…</span><span class="ca">El client diu…</span></h2><div class="stack tight"><div class="card mini"><p><span class="es">“Quiero potencia sin cansarme”</span><span class="ca">“Vull potència sense cansar-me”</span></p><p class="arrow">› Shadow 110 / 120</p></div><div class="card mini"><p><span class="es">“Quiero comodidad y que sea fácil de poner”</span><span class="ca">“Vull comoditat i que sigui fàcil de posar”</span></p><p class="arrow">› Concept BOA</p></div><div class="card mini"><p><span class="es">“Tengo el pie ancho”</span><span class="ca">“Tinc el peu ample”</span></p><p class="arrow">› LX 90 HV</p></div></div><div class="quote" style="margin-top:12px"><p><span class="es">“La Shadow multiplica tu fuerza: más control con menos esfuerzo.”</span><span class="ca">“La Shadow multiplica la teva força: més control amb menys esforç.”</span></p></div></div></section>
+<section class="slide" id="fuentes"><div class="in"><p class="eb"><span class="es">Fuentes y revisión</span><span class="ca">Fonts i revisió</span></p><h2><span class="es">De dónde sale</span><span class="ca">D’on surt</span></h2><div class="stack"><p class=""><span class="es">Fichas de producto de tecnicesports.com (medidas, tecnologías y fotos) y web de Lange.</span><span class="ca">Fitxes de producte de tecnicesports.com (mides, tecnologies i fotos) i web de Lange.</span></p><p class="small"><span class="es">Inventario consultado el 17/12/2026.</span><span class="ca">Inventari consultat el 17/12/2026.</span></p></div></div></section>
+</main>
+<nav class="nav"><button id="prev" aria-label="Anterior">‹</button><span class="count" id="count">1 / 7</span><button id="next" aria-label="Siguiente">›</button></nav>
+<script>
+{
+const d=document.getElementById('deck'),sl=[...d.querySelectorAll('.slide')],n=sl.length,
+ cnt=document.getElementById('count'),bar=document.getElementById('bar'),pv=document.getElementById('prev'),nx=document.getElementById('next'),
+ bes=document.getElementById('bes'),bca=document.getElementById('bca');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(n-1,i));sl[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const upd=()=>{cur=Math.round(d.scrollLeft/d.clientWidth);cnt.textContent=(cur+1)+' / '+n;bar.style.width=((cur+1)/n*100)+'%';pv.disabled=cur===0;nx.disabled=cur===n-1;
+ const id=sl[cur].id;if(id&&location.hash!=='#'+id)history.replaceState(null,'','#'+id)};
+d.addEventListener('scroll',()=>{clearTimeout(d._t);d._t=setTimeout(upd,60)},{passive:true});
+pv.addEventListener('click',()=>go(cur-1));nx.addEventListener('click',()=>go(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const setL=l=>{document.documentElement.dataset.lang=l;document.documentElement.lang=l;bes.setAttribute('aria-pressed',l==='es');bca.setAttribute('aria-pressed',l==='ca');
+ pv.setAttribute('aria-label',l==='ca'?'Anterior':'Anterior');nx.setAttribute('aria-label',l==='ca'?'Següent':'Siguiente');try{localStorage.setItem('te-pres-lang',l)}catch(e){}};
+bes.addEventListener('click',()=>setL('es'));bca.addEventListener('click',()=>setL('ca'));
+const qs=new URLSearchParams(location.search);let l=qs.get('lang');if(l!=='es'&&l!=='ca'){l='es';try{l=localStorage.getItem('te-pres-lang')||'es'}catch(e){}}setL(l);
+if(qs.get('app')==='1'){const bk=document.getElementById('back');bk.hidden=false;bk.addEventListener('click',e=>{if(history.length>1){e.preventDefault();history.back()}})}
+const h=location.hash.slice(1),hi=sl.findIndex(s=>s.id===h);
+if(hi>0){d.style.scrollBehavior='auto';d.scrollLeft=hi*d.clientWidth;d.style.scrollBehavior=''}
+upd();addEventListener('hashchange',()=>{const k=sl.findIndex(s=>s.id===location.hash.slice(1));if(k>=0&&k!==cur)go(k)});addEventListener('resize',()=>{d.style.scrollBehavior='auto';d.scrollLeft=cur*d.clientWidth;d.style.scrollBehavior=''});
+}
+</script>
+</body>
+</html>
