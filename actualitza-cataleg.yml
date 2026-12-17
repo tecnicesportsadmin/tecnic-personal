@@ -1,0 +1,56 @@
+name: Actualitza catàleg del cercador
+
+# GitHub programa en hora UTC. Se lanza cada hora entre las 8 y las 20 UTC
+# y el primer paso solo deja continuar a las 10, 12, 14, 16, 18 y 21 h de Andorra
+# (así funciona igual en horario de invierno y de verano).
+on:
+  schedule:
+    - cron: '7 8-20 * * *'
+  workflow_dispatch: {}   # botón "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cataleg
+  cancel-in-progress: false
+
+jobs:
+  actualitza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: ¿Toca ahora? (hora de Andorra)
+        id: hora
+        run: |
+          H=$(TZ=Europe/Andorra date +%H)
+          echo "Hora Andorra: $H"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || echo " 10 12 14 16 18 21 " | grep -q " $H "; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.hora.outputs.ok == '1'
+
+      - uses: actions/setup-python@v5
+        if: steps.hora.outputs.ok == '1'
+        with:
+          python-version: '3.12'
+
+      - name: Lee la web y genera productos.json
+        if: steps.hora.outputs.ok == '1'
+        run: python3 tools/actualitza_cataleg.py
+
+      - name: Guarda los cambios (solo si hay)
+        if: steps.hora.outputs.ok == '1'
+        run: |
+          if git diff --quiet -- formacio/buscador/productos.json; then
+            echo "Sin cambios"; exit 0
+          fi
+          git config user.name "cataleg-bot"
+          git config user.email "cataleg-bot@users.noreply.github.com"
+          git add formacio/buscador/productos.json
+          git commit -m "Catàleg actualitzat $(TZ=Europe/Andorra date '+%d/%m %H:%M')"
+          git push
